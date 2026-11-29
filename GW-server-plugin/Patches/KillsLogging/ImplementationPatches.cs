@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-// ReSharper disable once RedundantUsingDirective
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
@@ -243,61 +242,61 @@ class PatchUnitHitOnPhysicsFrame
             AccessTools.Method(attr.StateMachineType, "MoveNext");
     }
     
-#if DEVELOPMENT_BUILD
+    
     static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var list = new List<CodeInstruction>(instructions);
-        FieldInfo? weaponInfoField = null;
+        var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
+        IEnumerable<CodeInstruction> loader;
         
-        foreach (var instr in list)
+        if (Debug.isDebugBuild)
         {
-            if (instr.opcode != OpCodes.Stfld || instr.operand is not FieldInfo field)
-                continue;
+            // Debug builds: WeaponInfo is stored in a state machine field (stfld)
+            FieldInfo? weaponInfoField = null;
             
-            if (field.FieldType == typeof(WeaponInfo))
+            foreach (var instr in list)
             {
-                weaponInfoField = field;
+                if (instr.opcode != OpCodes.Stfld || instr.operand is not FieldInfo fi
+                                                  || fi.FieldType != typeof(WeaponInfo)) continue;
+                weaponInfoField = fi;
                 break;
             }
+            
+            if (weaponInfoField is null)
+                throw new NullReferenceException("No weaponInfo field found in provided method (debug build)");
+            
+            loader =
+            [
+                new CodeInstruction(OpCodes.Ldarg_0),
+                new CodeInstruction(OpCodes.Ldfld, weaponInfoField),
+                new CodeInstruction(OpCodes.Ldfld, weaponNameField)
+            ];
+        }
+        else
+        {
+            // Release builds: WeaponInfo is stored in a local variable (stloc_S)
+            LocalBuilder? weaponInfoLocal = null;
+            
+            foreach (var instr in list)
+            {
+                if (instr.opcode != OpCodes.Stloc_S || instr.operand is not LocalBuilder lb
+                                                    || lb.LocalType != typeof(WeaponInfo)) continue;
+                weaponInfoLocal = lb;
+                break;
+            }
+            
+            if (weaponInfoLocal is null)
+                throw new NullReferenceException("No weaponInfo local found in provided method (release build)");
+            
+            loader =
+            [
+                new CodeInstruction(OpCodes.Ldloc_S, weaponInfoLocal),
+                new CodeInstruction(OpCodes.Ldfld, weaponNameField)
+            ];
         }
         
-        if (weaponInfoField is null) throw new NullReferenceException("No weaponInfo in provided method");
-        
-        var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
-        var loader = new[]
-        {
-            new CodeInstruction(OpCodes.Ldarg_0),
-            new CodeInstruction(OpCodes.Ldfld, weaponInfoField),
-            new CodeInstruction(OpCodes.Ldfld, weaponNameField)
-        };
         return ArmorPenetrateTranspiler.Inject(list, loader);
     }
-#else
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-    {
-        var list = new List<CodeInstruction>(instructions);
-        LocalBuilder? weaponInfoLocal = null;
-        
-        foreach (var instr in list)
-        {
-            if (instr.opcode != OpCodes.Stloc_S || instr.operand is not LocalBuilder lb) continue;
-            if (lb.LocalType != typeof(WeaponInfo)) continue;
-            weaponInfoLocal = lb;
-            break;
-        }
-        
-        if (weaponInfoLocal is null) throw new NullReferenceException("No weaponInfo in provided method");
-        
-        
-        var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
-        var loader = new[]
-        {
-            new CodeInstruction(OpCodes.Ldloc_S, weaponInfoLocal),
-            new CodeInstruction(OpCodes.Ldfld, weaponNameField)
-        };
-        return ArmorPenetrateTranspiler.Inject(list, loader);
-    }
-#endif
 }
 
 [HarmonyPatch(typeof(Missile), nameof(Missile.PenetrateObject))]
@@ -338,6 +337,7 @@ class PatchUnitRegisterHit
 class PatchExplosionTester
 {
     [HarmonyPrefix]
+    // ReSharper disable once InconsistentNaming
     public static bool Detonate(ExplosionTester __instance)
     {
         DamageEffectExtensions.BlastFrag(
@@ -375,6 +375,32 @@ class PatchMissileExplosionForceOnPhysicsFrame
     {
         var missileWeaponInfo = AccessTools.Field(typeof(Missile), nameof(Missile.info));
         var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
+        
+        
+        if (Debug.isDebugBuild)
+        {
+            var matcher = new CodeMatcher(instructions)
+                .MatchForward(false,
+                    new CodeMatch(OpCodes.Ldarg_0),
+                    new CodeMatch(OpCodes.Ldfld),
+                    new CodeMatch(OpCodes.Ldfld),
+                    new CodeMatch(OpCodes.Call,
+                        AccessTools.Method(typeof(DamageEffects), nameof(DamageEffects.BlastFrag)))
+                    );
+            if (matcher.IsValid)
+            {
+                var loadStateMachineInstance = matcher.Instruction;
+                matcher.Advance(1);
+                var loadMissile = matcher.Instruction;
+                matcher.Advance(2);
+                matcher.InsertAndAdvance(loadStateMachineInstance, loadMissile,
+                    new CodeInstruction(OpCodes.Ldfld, missileWeaponInfo),
+                    new CodeInstruction(OpCodes.Ldfld, weaponNameField)
+                );
+            }
+            
+            return BlastFragTranspiler.Inject(matcher.InstructionEnumeration(), []);
+        }
         
         var loader = new[]
         {
