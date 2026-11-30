@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
 
-namespace GW_server_plugin.Patches.KillsLogging;
+namespace NOKW.API.KillsLogging;
 
 /// <summary>
 ///  State class that will be attached to units to log weapon credits.

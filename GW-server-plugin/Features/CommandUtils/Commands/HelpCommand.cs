@@ -30,27 +30,33 @@ public class HelpCommand(ConfigFile config) : ConfigurableCommand(config), ICons
     ];
     
     /// <inheritdoc />
-    public UniTask<ChatCommandResult> Execute(string[] args)
+    public UniTask<ChatCommandResult> Execute(string?[] args)
     {
-        if (args.Length == 0)
+        if (args.Length == 0 || args[0] == null)
         {
             var commandNames = CommandService.GetConsoleCommands().Select(c => c.Name).ToList();
             return UniTask.FromResult(ChatCommandResult.Ok($"Available commands: {string.Join(", ", commandNames)}"));
         }
         
-        var commandName = args[0];
+        var commandName = args[0]!;
         if (!CommandService.TryGetConsoleCommand(commandName, out var command))
         {
             return UniTask.FromResult(ChatCommandResult.ClientError($"Command {commandName} not found."));
         }
         
-        var response = $"Command '{command!.Name}': {command.Description}\nArguments";
+        var response = $"Command '{command!.Name}': {command.Description}\nArguments:\n";
         
         foreach (var arg in command.Arguments)
         {
-            response += $"{arg.Name}: {arg.Type}";
-            if (arg.Optional) response += ", optional";
-            response += ";\t";
+            if (arg.Type == ChatArgumentType.Choices)
+                if (arg.Choices.Length > 1)
+                    response += $"{arg.Name}: {string.Join(", ",arg.Choices.Take(arg.Choices.Length-1))} or {arg.Choices.Last()}";
+                else
+                    response += $"{arg.Name}: {arg.Choices[0]}";
+            else
+                response += $"{arg.Name}: {arg.Type}";
+            if (arg.Optional) response += " (optional)";
+            response += "\n";
         }
         
         return UniTask.FromResult(ChatCommandResult.Ok(response));

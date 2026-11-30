@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Com.Graywar.NoServerManager.Proto;
-using Google.Protobuf.WellKnownTypes;
 using NuclearOption.Networking;
 using UnityEngine;
 
-namespace GW_server_plugin.Patches.KillsLogging;
+namespace NOKW.API.KillsLogging;
 
 /// <summary>
 /// Unit extensions for weapon logging.
@@ -29,12 +27,12 @@ public static class WeaponLoggingExtensions
     {
         if (unit == null)
         {
-            GwServerPlugin.Logger.LogError("Unit is null in recordDamage!");
+            Plugin.Logger.LogError("Unit is null in recordDamage!");
             return;
         }
         UnitPatch.OriginalRecordDamage(unit, lastDamagedBy, damageAmount);
 
-        var state = GwServerPlugin.WeaponStorage.Get(unit);
+        var state = Plugin.WeaponStorage.Get(unit);
         var weaponCredit = state.WeaponCredit;
 
         if (!weaponCredit.TryGetValue(lastDamagedBy, out var existingDamageCredit))
@@ -66,7 +64,7 @@ public static class WeaponLoggingExtensions
         var killedHQ = killedUnit.GetHQ();
         var killerDamage = 0.0f;
         var totalReceivedDamage = 0.0f;
-        var state = GwServerPlugin.WeaponStorage.Get(unit);
+        var state = Plugin.WeaponStorage.Get(unit);
         var weaponCredit = state.WeaponCredit;
         var killerID = PersistentID.None;
         if (unit.damageCredit != null)
@@ -106,7 +104,7 @@ public static class WeaponLoggingExtensions
                 damageDealer.Key.HQ.ReportKillAction(damageDealer.Key, unit, damageDealer.Value);
         }
 
-        var killedAircraft = killedUnit.unit as Aircraft;
+        var killedAircraft = unit as Aircraft;
         var killedSteamID = killedAircraft != null ? killedAircraft.Player?.SteamID : killedUnit.player?.SteamID;
 
         ulong? killerSteamID;
@@ -133,7 +131,7 @@ public static class WeaponLoggingExtensions
         }
         else if (killerAircraftWeapons is null)
         {
-            GwServerPlugin.Logger.LogError(
+            Plugin.Logger.LogError(
                 "This should not happen. Something killed something else without recording any dealt damage");
             killerWeaponName = "";
         }
@@ -164,66 +162,31 @@ public static class WeaponLoggingExtensions
         }
         else killerName = killerPUnit?.unitName;
 
-        GwServerPlugin.Logger.LogDebug($"An {killedName} was killed by {killerName} with weapon {killerWeaponName}");
-        var killLog = new KillLog
-        {
-            Weapon = killerWeaponName,
-            KilledUnit = killedName,
-            Time = DateTime.UtcNow.ToTimestamp()
-        };
-        if (killerName != null) killLog.KillerUnit = killerName;
-        if (killerSteamID != null) killLog.Killer = killerSteamID.Value;
-        if (killedSteamID != null) killLog.Killed = killedSteamID.Value;
+        Plugin.Logger.LogDebug($"An {killedName} was killed by {killerName} with weapon {killerWeaponName}");
 
         bool isTeamKill;
 
-        if (killerAircraft != null &&
-            killerAircraft.Player != null &&
-            killerAircraft.NetworkHQ == killedUnit.unit.NetworkHQ &&
+        if (killerAircraft?.Player != null &&
+            killerAircraft.NetworkHQ == unit.NetworkHQ &&
             totalReceivedDamage > 1.0)
         {
-            // if player-anything teamkill
             isTeamKill = true;
-            if (PluginConfig.ImportantUnitsList.Any(detector => killedName.Contains(detector)))
+            if (killedAircraft?.Player != null)
             {
-                GwServerPlugin.OnTeamkill(killerAircraft.Player, killedName, killerWeaponName);
+                // if player-player TEAMKILL
+                var amount = killedAircraft.definition.value + killedAircraft.weaponManager.GetCurrentValue(true);
+                killerAircraft.Player.AddScore(-Mathf.Sqrt(killedAircraft.definition.value));
+                killerAircraft.Player.AddAllocation(-amount);
+                killedAircraft.Player.AddAllocation(amount);
+                Plugin.OnPlayerTeamkillBacking?.Invoke(killerAircraft, killedAircraft, killerWeaponName);
             }
+            else
+                // if player-anything teamkill
+                Plugin.OnTeamkillBacking?.Invoke(killerAircraft, killedUnit, killerWeaponName);
         }
         else isTeamKill = false;
-
-        if (killedAircraft is not null &&
-            killedAircraft.Player != null &&
-            totalReceivedDamage > 1.0 && killerIsUnit &&
-            killerUnit!.NetworkHQ == killedAircraft.NetworkHQ &&
-            killerAircraft is not null &&
-            killerAircraft.Player != null)
-        {
-            // if player-player TEAMKILL
-            var amount = killedAircraft.definition.value + killedAircraft.weaponManager.GetCurrentValue(true);
-            killerAircraft.Player.AddScore(-Mathf.Sqrt(killedAircraft.definition.value));
-            killerAircraft.Player.AddAllocation(-amount);
-            killedAircraft.Player.AddAllocation(amount);
-            GwServerPlugin.OnPlayerTeamkill(killerAircraft.Player, killedAircraft.Player, killerWeaponName);
-        }
-
-        if (killerSteamID != null || killedSteamID != null)
-            if (isTeamKill)
-                GwServerPlugin.GrpcMgr.Client?.SendTeamKillAsync(killLog);
-            else
-                GwServerPlugin.GrpcMgr.Client?.SendKillAsync(killLog);
-
-        if (killedSteamID != null)
-        {
-            var sortieEndLog = new SortieStatus
-            {
-                SteamID = killedSteamID.Value,
-                Start = false,
-                Time = DateTime.UtcNow.ToTimestamp(),
-                Killed = true
-            };
-            GwServerPlugin.GrpcMgr.Client?.SendSortieChangeAsync(sortieEndLog);
-        }
-
+        
+        
         // ReSharper disable once RedundantCast
         var killedType = unit switch
         {
@@ -233,6 +196,7 @@ public static class WeaponLoggingExtensions
             Ship _ => KillType.Ship,
             _ => KillType.Vehicle
         };
+        Plugin.OnKillBacking?.Invoke(killerPUnit, killedUnit, killedType, killerWeaponName, isTeamKill);
 
         if (NetworkSceneSingleton<MessageManager>.i == null)
             return;

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace GW_server_plugin.Patches.KillsLogging;
+namespace NOKW.API.KillsLogging;
 
 /// <summary>
 ///     Extension class for IDamageable.TakeShockwave

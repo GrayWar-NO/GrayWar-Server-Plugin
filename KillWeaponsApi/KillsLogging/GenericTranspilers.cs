@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Reflection.Emit;
 using UnityEngine;
 
-namespace GW_server_plugin.Patches.KillsLogging;
+namespace NOKW.API.KillsLogging;
 
 /// <summary>
 /// Generic transpiler that changes the behaviour of any calls.
@@ -57,7 +57,7 @@ public static class GenericTranspiler
                 yield return instruction;
             }
         }
-        if (!found) GwServerPlugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {original}");
+        if (!found) Plugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {original}");
     }
 
     /// <summary>
@@ -162,7 +162,7 @@ public static class TakeDamageTranspiler
                 yield return instruction;
             }
         }
-        if (!found) GwServerPlugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
+        if (!found) Plugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
     }
 
     /// <summary>
@@ -196,7 +196,7 @@ public static class TakeDamageTranspiler
                 yield return instruction;
             }
         }
-        if (!found) GwServerPlugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
+        if (!found) Plugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
     }
 }
 
@@ -266,7 +266,7 @@ public static class ArmorPenetrateTranspiler
                 yield return instruction;
             }
         }
-        if (!found) GwServerPlugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
+        if (!found) Plugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
     }
 
     /// <summary>
@@ -300,7 +300,7 @@ public static class ArmorPenetrateTranspiler
                 yield return instruction;
             }
         }
-        if (!found) GwServerPlugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
+        if (!found) Plugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
     }
 }
 
@@ -348,7 +348,7 @@ public static class RecordDamageTranspiler
                 yield return instruction;
             }
         }
-        if (!found) GwServerPlugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
+        if (!found) Plugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
     }
 
     /// <summary>
@@ -381,7 +381,7 @@ public static class RecordDamageTranspiler
                 yield return instruction;
             }
         }
-        if (!found) GwServerPlugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
+        if (!found) Plugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
     }
 }
 
@@ -430,7 +430,7 @@ public static class BlastFragTranspiler
                 yield return instruction;
             }
         }
-        if (!found) GwServerPlugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
+        if (!found) Plugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
     }
 
     /// <summary>
@@ -463,7 +463,7 @@ public static class BlastFragTranspiler
                 yield return instruction;
             }
         }
-        if (!found) GwServerPlugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
+        if (!found) Plugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
     }
 }
 
@@ -552,7 +552,7 @@ public static class TakeShockwaveTranspiler
                 yield return instruction;
             }
         }
-        if (!found) GwServerPlugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
+        if (!found) Plugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
     }
 }
 
@@ -620,7 +620,7 @@ public static class HasShockwaveReachedTranspiler
                 rtList.Add(instruction);
             }
         }
-        if (!found) GwServerPlugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
+        if (!found) Plugin.Logger.LogError($"FAILED TO FIND TRANSPILE TARGET FOR {Original}");
         return rtList;
     }
 }

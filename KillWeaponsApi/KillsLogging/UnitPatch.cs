@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 
-namespace GW_server_plugin.Patches.KillsLogging;
+namespace NOKW.API.KillsLogging;
 
 /// <summary>
 /// Class for logging kills

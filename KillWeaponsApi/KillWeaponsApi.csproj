@@ -1,0 +1,85 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <NUCLEAR_OPTION_SERVER_REFERENCES>$(HOME)/.local/share/Steam/steamapps/common/NuclearOptionServer/NuclearOptionServer_Data/Managed</NUCLEAR_OPTION_SERVER_REFERENCES>
+        <NUCLEAR_OPTION_REFERENCES>$(HOME)/.local/share/Steam/steamapps/common/Nuclear Option/NuclearOption_Data/Managed</NUCLEAR_OPTION_REFERENCES>
+        <ApiBuildVariant Condition="'$(ApiBuildVariant)' == ''">Server</ApiBuildVariant>
+        <ApiNuclearOptionReferences Condition="'$(ApiBuildVariant)' == 'Client'">$(NUCLEAR_OPTION_REFERENCES)</ApiNuclearOptionReferences>
+        <ApiNuclearOptionReferences Condition="'$(ApiBuildVariant)' != 'Client'">$(NUCLEAR_OPTION_SERVER_REFERENCES)</ApiNuclearOptionReferences>
+        <IntermediateOutputPath>obj/$(Configuration)/$(ApiBuildVariant)/</IntermediateOutputPath>
+        <OutputPath>bin/$(Configuration)/$(ApiBuildVariant)/</OutputPath>
+
+        <ReleaseDestination>$(HOME)</ReleaseDestination>
+        <DebugDestination>$(HOME)</DebugDestination>
+        <!-- General Project Information -->
+        <TargetFramework>net48</TargetFramework>
+        <AssemblyName>GrayWar.KillWeapons.API</AssemblyName>
+        <RootNamespace>NOKW.API</RootNamespace>
+        <PackageId>Graywar.KillWeapons.API</PackageId>
+        <Title>Kill Weapons API</Title>
+        <Description>A Nuclear Option plugin to get weapons for kills when hosting</Description>
+        <Version>0.34.6.0</Version>
+        <Authors>Pauel3312</Authors>
+        <PackageTags>nuclear;option;bepinex</PackageTags>
+
+        <!-- Package Information -->
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageProjectUrl>https://github.com/GrayWar-NO/GrayWar-Server-Plugin</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/GrayWar-NO/GrayWar-Server-Plugin</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+
+        <!-- Build Information -->
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+
+        <!-- NuGet Information -->
+        <RestoreAdditionalProjectSources>
+            https://api.nuget.org/v3/index.json;
+            https://nuget.bepinex.dev/v3/index.json
+        </RestoreAdditionalProjectSources>
+
+        <!-- Documentation -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+        <!-- Prevent Publicizer Warnings from Showing -->
+        <NoWarn>$(NoWarn);CS0436</NoWarn>
+
+        <!-- Mod Destination -->
+        <ModDestination>$(NUCLEAR_OPTION_SERVER_REFERENCES)\..\..\BepInEx\plugins</ModDestination>
+    </PropertyGroup>
+
+    <!-- BepInEx Package References -->
+    <ItemGroup>
+        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" ExcludeAssets="runtime"/>
+        <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all"/>
+        <PackageReference Include="BepInEx.Core" Version="5.*"/>
+        <PackageReference Include="BepInEx.PluginInfoProps" Version="1.*"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
+        <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all"/>
+    </ItemGroup>
+
+    <!-- Nuclear Option-specific Assembly References -->
+    <ItemGroup>
+        <Reference Include="Assembly-CSharp" HintPath="$(ApiNuclearOptionReferences)\Assembly-CSharp.dll" Private="False" Publicize="True">
+            <Aliases>global,NuclearOption</Aliases>
+        </Reference>
+        <Reference Include="Assembly-CSharp-firstpass" HintPath="$(ApiNuclearOptionReferences)\Assembly-CSharp-firstpass.dll" Private="False" Publicize="True"/>
+        <Reference Include="UnityEngine" HintPath="$(ApiNuclearOptionReferences)\UnityEngine.dll" Private="False" Publicize="True"/>
+        <Reference Include="UnityEngine.CoreModule" HintPath="$(ApiNuclearOptionReferences)\UnityEngine.CoreModule.dll" Private="False" Publicize="True"/>
+        <Reference Include="UnityEngine.AudioModule" HintPath="$(ApiNuclearOptionReferences)\UnityEngine.AudioModule.dll" Private="False" Publicize="True"/>
+        <Reference Include="UnityEngine.PhysicsModule" HintPath="$(ApiNuclearOptionReferences)\UnityEngine.PhysicsModule.dll" Private="False" Publicize="True"/>
+        <Reference Include="UnityEngine.UI" HintPath="$(ApiNuclearOptionReferences)\UnityEngine.UI.dll" Private="False" Publicize="True"/>
+        <Reference Include="UnityEngine.Rendering.Universal" HintPath="$(ApiNuclearOptionReferences)\Unity.RenderPipelines.Universal.Runtime.dll" Private="False" Publicize="True"/>
+        <Reference Include="UnityEngine.JSONSerializeModule" HintPath="$(ApiNuclearOptionReferences)\UnityEngine.JSONSerializeModule.dll" Private="False" Publicize="True"/>
+        <Reference Include="UniTask" HintPath="$(ApiNuclearOptionReferences)\UniTask.dll" Private="False" Publicize="True"/>
+        <Reference Include="Mirage" HintPath="$(ApiNuclearOptionReferences)\Mirage.dll" Private="False" Publicize="True"/>
+        <Reference Include="Mirage.SocketLayer" HintPath="$(ApiNuclearOptionReferences)\Mirage.SocketLayer.dll" Private="False" Publicize="True"/>
+        <Reference Include="Mirage.Sockets.Udp" HintPath="$(ApiNuclearOptionReferences)\Mirage.Sockets.Udp.dll" Private="False" Publicize="True"/>
+        <Reference Include="Mirage.SteamworksSocket" HintPath="$(ApiNuclearOptionReferences)\Mirage.SteamworksSocket.dll" Private="False" Publicize="True"/>
+        <Reference Include="Mirage.Authenticators" HintPath="$(ApiNuclearOptionReferences)\Mirage.Authenticators.dll" Private="False" Publicize="True"/>
+        <Reference Include="Mirage.Components" HintPath="$(ApiNuclearOptionReferences)\Mirage.Components.dll" Private="False" Publicize="True"/>
+        <Reference Include="com.rlabrecque.steamworks.net" HintPath="$(ApiNuclearOptionReferences)\com.rlabrecque.steamworks.net.dll" Private="False" Publicize="True"/>
+    </ItemGroup>
+</Project>
