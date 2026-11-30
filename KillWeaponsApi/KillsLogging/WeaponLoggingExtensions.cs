@@ -186,7 +186,6 @@ public static class WeaponLoggingExtensions
         }
         else isTeamKill = false;
         
-        Plugin.OnKillBacking?.Invoke(killerPUnit, killedUnit, killerWeaponName, isTeamKill);
         
         // ReSharper disable once RedundantCast
         var killedType = unit switch
@@ -197,6 +196,7 @@ public static class WeaponLoggingExtensions
             Ship _ => KillType.Ship,
             _ => KillType.Vehicle
         };
+        Plugin.OnKillBacking?.Invoke(killerPUnit, killedUnit, killedType, killerWeaponName, isTeamKill);
 
         if (NetworkSceneSingleton<MessageManager>.i == null)
             return;

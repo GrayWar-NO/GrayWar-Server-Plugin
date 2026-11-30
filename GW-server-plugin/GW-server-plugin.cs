@@ -350,7 +350,7 @@ public class GwServerPlugin : BaseUnityPlugin
     }
     
     
-    private static void OnKill(PersistentUnit? killer, PersistentUnit killed, string weapon, bool isTeamkill)
+    private static void OnKill(PersistentUnit? killer, PersistentUnit killed, KillType _, string weapon, bool isTeamkill)
     {
         var killedName = GetUnitName(killed);
         
