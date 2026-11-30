@@ -1,7 +1,7 @@
 using NuclearOption.Networking;
 using UnityEngine;
 
-namespace GW_server_plugin.Patches.KillsLogging;
+namespace NOKW.API.KillsLogging;
 
 /// <summary>
 /// Extension functions for the DamageEffects class.

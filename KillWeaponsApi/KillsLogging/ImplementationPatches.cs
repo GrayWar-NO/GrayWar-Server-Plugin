@@ -11,7 +11,7 @@ using OpCodes = System.Reflection.Emit.OpCodes;
 
 // ReSharper disable ArrangeTypeModifiers
 
-namespace GW_server_plugin.Patches.KillsLogging;
+namespace NOKW.API.KillsLogging;
 
 [HarmonyPatch(typeof(ARHSeeker), nameof(ARHSeeker.ARHSeeker_OnJam))]
 // ReSharper disable once InconsistentNaming
@@ -365,7 +365,7 @@ class PatchMissileExplosionForceOnPhysicsFrame
             // Patch MoveNext instead
             AccessTools.Method(attr.StateMachineType, "MoveNext");
         
-        GwServerPlugin.Logger.LogDebug($"found method {method} for Missile.ExplosionForceOnPhysicsFrame.");
+        Plugin.Logger.LogDebug($"found method {method} for Missile.ExplosionForceOnPhysicsFrame.");
         
         return tm;
     }
@@ -426,7 +426,7 @@ class PatchShockwaveUpdate
 {
     static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        var storageField = typeof(GwServerPlugin).GetField(nameof(GwServerPlugin.ShockwaveWeaponStorage),
+        var storageField = typeof(Plugin).GetField(nameof(Plugin.ShockwaveWeaponStorage),
             BindingFlags.Static | BindingFlags.Public);
         var getMethod = typeof(ShockwaveWeaponTypeStorage).GetMethod(nameof(ShockwaveWeaponTypeStorage.Get));
         var wpnNameField = typeof(ShockwaveWeaponTypeLog).GetField(nameof(ShockwaveWeaponTypeLog.WeaponName));

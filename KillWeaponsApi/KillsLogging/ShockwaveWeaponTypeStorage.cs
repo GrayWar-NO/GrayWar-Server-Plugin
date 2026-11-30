@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace GW_server_plugin.Patches.KillsLogging;
+namespace NOKW.API.KillsLogging;
 
 /// <summary>
 ///  State class that will be attached to shockwaves to log their weapon type.

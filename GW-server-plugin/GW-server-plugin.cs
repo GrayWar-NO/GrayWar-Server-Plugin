@@ -15,13 +15,13 @@ using GW_server_plugin.Features.CommandUtils;
 using GW_server_plugin.Features.Protobuf_IPC;
 using GW_server_plugin.Features.Voting;
 using GW_server_plugin.Helpers;
-using GW_server_plugin.Patches.KillsLogging;
 using HarmonyLib;
 using JetBrains.Annotations;
 using NuclearOption.ModdingApi;
 using NuclearOption.Networking;
 using Steamworks;
 using PermissionLevel = Com.Graywar.NoServerManager.Proto.PermissionLevel;
+using NOKW.API;
 
 namespace GW_server_plugin;
 
@@ -29,6 +29,7 @@ namespace GW_server_plugin;
 /// Main plugin class
 /// </summary>
 [BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
+[BepInDependency(NOKW.API.PluginInfo.PLUGIN_GUID)]
 public class GwServerPlugin : BaseUnityPlugin
 {
     internal static readonly CancellationTokenSource shutdownCts = new();
@@ -42,16 +43,6 @@ public class GwServerPlugin : BaseUnityPlugin
     private static MissionBalanceService MissionBalance { get; set; } = null!;
 
     internal static WarnService WarnService { get; private set; } = null!;
-
-    /// <summary>
-    /// Weapon type storage for weapon kill detection.
-    /// </summary>
-    public static readonly UnitWeaponLogStorage WeaponStorage = new();
-
-    /// <summary>
-    /// Weapon name storage for shockwaves.
-    /// </summary>
-    public static readonly ShockwaveWeaponTypeStorage ShockwaveWeaponStorage = new();
     
     private static Harmony? Harmony { get; set; }
     private static bool IsPatched { get; set; }
@@ -87,6 +78,10 @@ public class GwServerPlugin : BaseUnityPlugin
         Logger.LogInfo($"Loading {PluginInfo.PLUGIN_NAME} v{PluginInfo.PLUGIN_VERSION}...");
         
         PatchAll();
+        
+        Plugin.OnPlayerTeamkill += OnPlayerTeamkill;
+        Plugin.OnTeamkill += OnTeamkill;
+        Plugin.OnKill += OnKill;
         
         // Load all Commands (Inheritors of PermissionConfigurableCommand) using Reflection.
         {
@@ -323,22 +318,57 @@ public class GwServerPlugin : BaseUnityPlugin
         GrpcMgr.Client?.SendPlayerJoinFacAsync(log);
     }
     
-    internal static void OnPlayerTeamkill(Player killer, Player killed, string weaponName)
+    private static string GetUnitName(PersistentUnit unit)
     {
-        OnTeamkill(killer, killed.GetLogName(), weaponName);
+        string output;
+        if (unit.player != null && unit.unitName.LastIndexOf('[') != -1)
+        {
+            var s = unit.unitName;
+            output = s.Substring(s.LastIndexOf('[') + 1, s.LastIndexOf(']') - (s.LastIndexOf('[') + 1));
+        }
+        else output = unit.unitName;
+        
+        return output;
     }
-
-    /// <summary>
-    /// Method for handling player teamkills
-    /// </summary>
-    /// <param name="killer">Player that teamkilled something</param>
-    /// <param name="killedName">name of the thing that was killed</param>
-    /// <param name="weaponName">name of the used weapon.</param>
-    public static void OnTeamkill(Player killer, string killedName, string weaponName)
+    
+    private static void OnPlayerTeamkill(Aircraft killer, Aircraft killed, string weaponName)
+    {
+        OnTeamkill(killer.Player, killed.unitName, weaponName);
+    }
+    
+    private static void OnTeamkill(Aircraft killer, PersistentUnit killed, string weaponName)
+    {
+        OnTeamkill(killer.Player, GetUnitName(killed), weaponName);
+    }
+    
+    private static void OnTeamkill(Player killer, string killedName, string weaponName)
     {
         if (!PluginConfig.EnableTeamDamageAutoWarning!.Value) return;
         if (!PluginConfig.WarnStaff!.Value && PlayerUtils.IsStaff(killer)) return;
         var reason = $"Teamkilled player {killedName} with weapon {weaponName}";
         WarnService.AddWarn(killer.SteamID, reason);
+    }
+    
+    
+    private static void OnKill(PersistentUnit? killer, PersistentUnit killed, string weapon, bool isTeamkill)
+    {
+        var killedName = GetUnitName(killed);
+        
+        var killerName = killer != null ?  GetUnitName(killer) : null;
+        
+        var log = new KillLog
+        {
+            Weapon = weapon,
+            KilledUnit = killedName,
+            Time = DateTime.UtcNow.ToTimestamp()
+        };
+        if (killerName != null) log.KillerUnit = killerName;
+        if (killer?.player?.SteamID != null) log.Killer = killer.player.SteamID;
+        if (killed.player?.SteamID != null) log.Killed = killed.player.SteamID;
+        
+        if (isTeamkill)
+            GrpcMgr.Client?.SendTeamKillAsync(log);
+        else
+            GrpcMgr.Client?.SendKillAsync(log);
     }
 }

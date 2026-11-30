@@ -1,6 +1,8 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{c79daedb-3d9f-42d3-9b92-fce0afb7197b}") = "GW_server_plugin", "GW-server-plugin\GW-server-plugin.csproj", "{aceb3724-ec2d-4683-8d40-7575599ae356}"
+Project("{C79DAEDB-3D9F-42D3-9B92-FCE0AFB7197B}") = "GW_server_plugin", "GW-server-plugin\GW-server-plugin.csproj", "{ACEB3724-EC2D-4683-8D40-7575599AE356}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KillWeaponsApi", "KillWeaponsApi\KillWeaponsApi.csproj", "{AAB331B7-F12F-46F7-8C76-7AE042AD6052}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -12,5 +14,9 @@ Global
 		{aceb3724-ec2d-4683-8d40-7575599ae356}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{aceb3724-ec2d-4683-8d40-7575599ae356}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{aceb3724-ec2d-4683-8d40-7575599ae356}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AAB331B7-F12F-46F7-8C76-7AE042AD6052}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AAB331B7-F12F-46F7-8C76-7AE042AD6052}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AAB331B7-F12F-46F7-8C76-7AE042AD6052}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AAB331B7-F12F-46F7-8C76-7AE042AD6052}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -1,7 +1,7 @@
 using NuclearOption.Networking;
 using UnityEngine;
 
-namespace GW_server_plugin.Patches.KillsLogging;
+namespace NOKW.API.KillsLogging;
 
 /// <summary>
 /// Various extension functions for missile class and it's subclasses
@@ -132,7 +132,7 @@ public static class MissileExtensions
           var shockwave = detonationEffect.GetComponentInChildren<Shockwave>();
           if (!(shockwave != null))
             return;
-          var swWeaponTypeStorage = GwServerPlugin.ShockwaveWeaponStorage.Get(shockwave);
+          var swWeaponTypeStorage = Plugin.ShockwaveWeaponStorage.Get(shockwave);
           swWeaponTypeStorage.WeaponName = weaponName;
           shockwave.SetOwner(ownerID, blastYield * 1E-06f);
         }

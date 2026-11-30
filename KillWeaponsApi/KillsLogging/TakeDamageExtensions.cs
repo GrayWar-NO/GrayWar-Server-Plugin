@@ -1,7 +1,7 @@
 using NuclearOption.SavedMission;
 using UnityEngine;
 
-namespace GW_server_plugin.Patches.KillsLogging;
+namespace NOKW.API.KillsLogging;
 
 /// <summary>
 /// Class with all the TakeDamage replacements.

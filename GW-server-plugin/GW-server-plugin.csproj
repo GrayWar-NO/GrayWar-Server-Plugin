@@ -70,6 +70,11 @@
         <PackageReference Include="System.Net.Http" Version="4.3.4" />
     </ItemGroup>
 
+    <!-- NOKW API include -->
+    <ItemGroup>
+        <ProjectReference Include="../KillWeaponsApi/KillWeaponsApi.csproj"/>
+    </ItemGroup>
+
     <!-- Nuclear Option-specific Assembly References -->
     <ItemGroup>
         <Reference Include="Assembly-CSharp" HintPath="$(NUCLEAR_OPTION_SERVER_REFERENCES)\Assembly-CSharp.dll" Private="False" Publicize="True">
