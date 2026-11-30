@@ -63,6 +63,6 @@ public class WeatherRandomizer(ConfigFile config)
         mission.environment.windSpeed = (float)(rnd.NextDouble() * _maxWindSpeed.Value); // in m/s (10m/s is 36kph)
         mission.environment.windTurbulence = (float)rnd.NextDouble();
         mission.environment.windHeading = rnd.Next(_minWindHeading.Value, _maxWindHeading.Value);
-        mission.environment.windRandomHeading = rnd.Next(_minWindRandomChange.Value, _maxWindRandomChange.Value);
+        mission.environment.windRandom = rnd.Next(_minWindRandomChange.Value, _maxWindRandomChange.Value);
     }
 }

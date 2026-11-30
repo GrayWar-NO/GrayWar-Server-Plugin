@@ -1,3 +1,4 @@
+using System;
 using NuclearOption.SavedMission;
 using UnityEngine;
 
@@ -35,10 +36,13 @@ public static class TakeDamageExtensions
                 missile.TakeDamage(pierceDamage, blastDamage, amountAffected, fireDamage, impactDamage, dealerID,
                     weaponName);
                 break;
+#pragma warning disable CS0618 // Type or member is obsolete
+            // This branch is obsolete, but I'll keep it around in case other mods that reference this decide to still use mountedCargo.
             case MountedCargo cargo:
                 cargo.TakeDamage(pierceDamage, blastDamage, amountAffected, fireDamage, impactDamage, dealerID,
                     weaponName);
                 break;
+#pragma warning restore CS0618 // Type or member is obsolete
             case Turbofan turbofan:
                 turbofan.TakeDamage(pierceDamage, blastDamage, amountAffected, fireDamage, impactDamage, dealerID,
                     weaponName);
@@ -67,7 +71,7 @@ public static class TakeDamageExtensions
             return;
         if (impactDamage > 0.0)
         {
-            missile.Detonate(-missile.rb.velocity, false, false);
+            missile.Detonate(-missile.rb.linearVelocity, false, false);
             NetworkSceneSingleton<MessageManager>.i.RpcBombFailMessage(missile.persistentID, impactDamage / 9.81f);
         }
         
@@ -94,7 +98,7 @@ public static class TakeDamageExtensions
             missile.RecordDamage(dealerID, 1000f, weaponName);
             missile.ReportKilled();
         }
-        missile.Detonate(missile.rb.velocity, false, false);
+        missile.Detonate(missile.rb.linearVelocity, false, false);
     }
     
     private static void TakeDamage(
@@ -128,6 +132,7 @@ public static class TakeDamageExtensions
                 new DamageInfo(pierceAfterArmor, blastAfterArmor, fireAfterArmor, impactDamage));
         }
     }
+    [Obsolete("Obsolete")]
     private static void TakeDamage(
         this MountedCargo cargo,
         float pierceDamage,
@@ -149,10 +154,10 @@ public static class TakeDamageExtensions
             return;
         if (dealerID.IsValid && dealerID != cargo.attachedUnit.persistentID)
             cargo.attachedUnit.RecordDamage(dealerID, totalDamageAmount, weaponName);
-        if (!cargo.id.HasValue)
+        if (cargo.id.NotValid)
             return;
         cargo.attachedUnit.RpcDamage(
-            cargo.id.Value,
+            cargo.id,
             new DamageInfo(pierceAfterArmour, blastAfterArmour, fireAfterArmour, impactDamage));
     }
     
@@ -196,15 +201,20 @@ public static class TakeDamageExtensions
             part.parentUnit.RpcDamage(part.id,
                 new DamageInfo(pierceAfterArmour, blastAfterArmour, fireAfterArmour, impactDamage));
             
-            if (part.attachInfo == null ||
-                part.attachInfo.detachedFromParentPart ||
-                (double)part.hitPoints - damageAmount >= part.structuralThreshold
-                || part is AeroPart)
+            if (!part.attachInfo.Valid || part.attachInfo.Broken ||
+                part.hitPoints - (double)damageAmount >= part.structuralThreshold)
                 return;
-            part.attachInfo.detachedFromParentPart = true;
-            part.parentUnit.DetachPart(part.id,
-                part.rb != null ? part.rb.GetPointVelocity(part.xform.position) : Vector3.zero,
-                part.xform.position - part.attachInfo.parentPart.transform.position);
+            if (part is AeroPart aeroPart)
+            {
+                if (aeroPart.HasSimplePhysics())
+                    part.parentUnit.BreakPart(part.id,
+                        part.rb != null ? part.rb.GetPointVelocity(part.xform.position) : Vector3.zero,
+                        part.xform.position - part.attachInfo.ParentPart.transform.position);
+            }
+            else
+                part.parentUnit.BreakPart(part.id,
+                    part.rb != null ? part.rb.GetPointVelocity(part.xform.position) : Vector3.zero,
+                    part.xform.position - part.attachInfo.ParentPart.transform.position);
         }
     }
 }

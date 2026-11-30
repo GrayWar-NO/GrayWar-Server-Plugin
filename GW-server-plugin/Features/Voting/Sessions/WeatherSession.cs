@@ -15,7 +15,7 @@ public class WeatherSession : ConfigurableVoteSession<WeatherSession, EquatableW
     public WeatherSession(Player initiator, string? response) : base(initiator, response)
     {
         var acceptableValuesArray =
-            LevelInfo.i.cloudLayer.weatherSets.Select(s => new EquatableWeatherSet(s)).ToArray();
+            LevelInfo.i.volumetricCloudSettings.weatherSets.Select(s => new EquatableWeatherSet(s)).ToArray();
         AcceptableValues = new AcceptableValueList<EquatableWeatherSet>(acceptableValuesArray);
     }
     
@@ -26,21 +26,21 @@ public class WeatherSession : ConfigurableVoteSession<WeatherSession, EquatableW
     protected override EquatableWeatherSet? DefaultVote => null;
     
     /// <inheritdoc />
-    protected override string ValueStringGetter(EquatableWeatherSet value) => value.Set.displayName.ToLower();
+    protected override string ValueStringGetter(EquatableWeatherSet value) => value.Set.displayName.ToLowerInvariant();
     
     /// <inheritdoc />
     protected override void OnPass(EquatableWeatherSet outcome)
     {
-        var cloudLayer = LevelInfo.i.cloudLayer;
-        if (cloudLayer?.weatherSets == null || cloudLayer.weatherSets.Length == 0)
+        var cloudSettings = LevelInfo.i.volumetricCloudSettings;
+        if (cloudSettings?.weatherSets == null || cloudSettings.weatherSets.Length == 0)
             return;
         
         // Find the index of the chosen weather set
-        var index = Array.IndexOf(cloudLayer.weatherSets, outcome.Set);
+        var index = Array.IndexOf(cloudSettings.weatherSets, outcome.Set);
         if (index == -1)
             index = 0;
         
-        var length = cloudLayer.weatherSets.Length;
+        var length = cloudSettings.weatherSets.Length;
         
         // Calculate a conditions value that maps to this specific index.
         // Using (index + 0.5f) targets the middle of the valid range for this index.
