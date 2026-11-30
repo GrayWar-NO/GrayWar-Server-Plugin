@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -14,12 +13,10 @@ namespace NOKW;
 [BepInDependency(API.PluginInfo.PLUGIN_GUID)]
 public class Plugin : BaseUnityPlugin
 {
-    internal new static ManualLogSource Logger { get; private set; } = null!;
+    private new static ManualLogSource Logger { get; set; } = null!;
     
     private static Harmony? Harmony { get; set; }
     private static bool IsPatched { get; set; }
-    
-    internal static readonly Dictionary<ulong, ulong> FamilySharingBorrowers = new();
     
     
     private void Awake()
@@ -29,8 +26,6 @@ public class Plugin : BaseUnityPlugin
         
         Logger.LogInfo($"Loading {PluginInfo.PLUGIN_NAME} v{PluginInfo.PLUGIN_VERSION}...");
         API.Plugin.OnKill += OnKill;
-        // TimeService.Initialize();
-        
         
         PatchAll();
     }
@@ -82,7 +77,7 @@ public class Plugin : BaseUnityPlugin
         Logger.LogDebug("Unpatched!");
     }
     
-    private void OnKill(PersistentUnit? killer, PersistentUnit killed, KillType type, string weaponName, bool isTeamkill)
+    private static void OnKill(PersistentUnit? killer, PersistentUnit killed, KillType type, string weaponName, bool isTeamkill)
     {
         LocalKillMessage(killer, killed, type, weaponName);
     }
@@ -102,9 +97,9 @@ public class Plugin : BaseUnityPlugin
         }
         else
         {
-            var color2 = MessageManager.ColorFromFaction(killer!.GetHQ());
+            var killerColor = MessageManager.ColorFromFaction(killer!.GetHQ());
             var message =
-                $"{killer.unitName.AddColor(color2)} {verb} {killed.unitName.AddColor(killedColor)} with {weaponName}";
+                $"{killer.unitName.AddColor(killerColor)} {verb} {killed.unitName.AddColor(killedColor)} with {weaponName}";
             SceneSingleton<GameplayUI>.i.KillFeed(message);
         }
     }
