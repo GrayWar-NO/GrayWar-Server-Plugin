@@ -33,26 +33,33 @@ public static class MissileExtensions
         if (influencedObject.collider == null)
             return true;
         blastPropagation += influencedObject.averageRadius;
-        if (Vector3.SqrMagnitude(influencedObject.collider.bounds.center - blastOrigin) > (double) blastPropagation * blastPropagation)
+        if (Vector3.SqrMagnitude(influencedObject.collider.bounds.center - blastOrigin) >
+            (double)blastPropagation * blastPropagation)
             return false;
         var sphereArea = 3.1415927f * influencedObject.averageRadius * influencedObject.averageRadius;
         var mass = influencedObject.rb != null ? influencedObject.rb.mass : 0.0f;
-        var blastDamage = Mathf.Clamp(Mathf.Max(blastPower * blastPower, blastPropagation * blastPropagation) / sphereArea, 0.0f, 10f);
+        var blastDamage =
+            Mathf.Clamp(Mathf.Max(blastPower * blastPower, blastPropagation * blastPropagation) / sphereArea, 0.0f,
+                10f);
         if (influencedObject.damageable != null)
         {
             var armorProperties = influencedObject.damageable.GetArmorProperties();
-            blastDamage /= (float) (1.0 + armorProperties.blastArmor * 0.019999999552965164);
+            blastDamage /= (float)(1.0 + armorProperties.blastArmor * 0.019999999552965164);
             var unit = influencedObject.damageable.GetUnit();
             mass = influencedObject.damageable.GetMass();
             if (unit is Building building)
                 building.RegisterRecentExplosion(blastOrigin.ToGlobalPosition(), blastYield);
             if (NetworkManagerNuclearOption.i.Server.Active)
-                influencedObject.damageable.TakeDamage(0.0f, overpressure, Mathf.Clamp01(blastDamage), 0.0f, 0.0f, ownerID, weaponName);
+                influencedObject.damageable.TakeDamage(0.0f, overpressure, Mathf.Clamp01(blastDamage), 0.0f, 0.0f,
+                    ownerID, weaponName);
         }
-
+        
         if (influencedObject.rb == null || !(mass > 0.0)) return true;
-        var forceMagnitude = Mathf.Min((float) ((double) sphereArea * Mathf.Clamp01(blastDamage) * overpressure * 25.0), blastYield * 200f, 60f * mass);
-        influencedObject.rb.AddForceAtPosition((influencedObject.collider.bounds.center - blastOrigin).normalized * forceMagnitude, influencedObject.collider.bounds.center, ForceMode.Impulse);
+        var forceMagnitude = Mathf.Min((float)((double)sphereArea * Mathf.Clamp01(blastDamage) * overpressure * 25.0),
+            blastYield * 200f, 60f * mass);
+        influencedObject.rb.AddForceAtPosition(
+            (influencedObject.collider.bounds.center - blastOrigin).normalized * forceMagnitude,
+            influencedObject.collider.bounds.center, ForceMode.Impulse);
         return true;
     }
     
@@ -81,63 +88,70 @@ public static class MissileExtensions
         bool hitTerrain,
         string weaponName)
     {
-      if (warhead.detonated)
-        return;
-      warhead.detonated = true;
-      if (!armed)
-      {
-        if (warhead.fizzleEffect == null)
-          return;
-        Object.Instantiate(warhead.fizzleEffect, Datum.origin).transform.SetPositionAndRotation(rb.position, FastMath.LookRotation(rb.velocity));
-      }
-      else
-      {
-        var blastPower = Mathf.Pow(blastYield, 0.3333f) * 2f;
-        GameObject? detonationEffect = null;
-        var isUnderTheSea = position.y < Datum.LocalSeaY + 0.10000000149011612 ? 1 : 0;
-        var missileAtSeaSurface = new Vector3(position.x, Datum.LocalSeaY, position.z);
-        if (isUnderTheSea != 0)
-        {
-          detonationEffect = Object.Instantiate(warhead.underwaterEffect, Datum.origin);
-          detonationEffect.transform.SetPositionAndRotation(missileAtSeaSurface, Quaternion.identity);
-        }
-        else
-        {
-          if (hitTerrain)
-          {
-            detonationEffect = Object.Instantiate(warhead.terrainEffect, Datum.origin);
-            detonationEffect.transform.SetPositionAndRotation(position, Quaternion.LookRotation(normal));
-          }
-          if (hitArmor)
-          {
-            detonationEffect = Object.Instantiate(warhead.armorEffect, Datum.origin);
-            detonationEffect.transform.SetPositionAndRotation(position, Quaternion.LookRotation(normal));
-          }
-
-          var hitWaterSurface = hitTerrain || Physics.Linecast(position, position - Vector3.up * blastPower, out var hitInfo, 64 /*0x40*/) && hitInfo.point.y > (double) Datum.LocalSeaY;
-          if (warhead.waterSurfaceEffect != null && !hitWaterSurface && position.y < Datum.LocalSeaY + (double) blastPower && position.y > Datum.LocalSeaY + 1.0)
-          {
-            var gameObject2 = Object.Instantiate(warhead.waterSurfaceEffect, Datum.origin);
-            gameObject2.transform.SetPositionAndRotation(missileAtSeaSurface, Quaternion.identity);
-            Object.Destroy(gameObject2, 30f);
-          }
-        }
-        if (detonationEffect == null)
-        {
-          detonationEffect = Object.Instantiate(warhead.airEffect, Datum.origin);
-          detonationEffect.transform.SetPositionAndRotation(position, FastMath.LookRotation(rb.velocity));
-        }
-        if (blastYield > 200.0)
-        {
-          var shockwave = detonationEffect.GetComponentInChildren<Shockwave>();
-          if (!(shockwave != null))
+        if (warhead.detonated)
             return;
-          var swWeaponTypeStorage = Plugin.ShockwaveWeaponStorage.Get(shockwave);
-          swWeaponTypeStorage.WeaponName = weaponName;
-          shockwave.SetOwner(ownerID, blastYield * 1E-06f);
+        warhead.detonated = true;
+        if (!armed)
+        {
+            if (warhead.fizzleEffect == null)
+                return;
+            Object.Instantiate(warhead.fizzleEffect, Datum.origin).transform
+                .SetPositionAndRotation(rb.position, FastMath.LookRotation(rb.velocity));
         }
         else
-          Object.Destroy(detonationEffect, 30f);
-      }
+        {
+            var blastPower = Mathf.Pow(blastYield, 0.3333f) * 2f;
+            GameObject? detonationEffect = null;
+            var isUnderTheSea = position.y < Datum.LocalSeaY + 0.10000000149011612 ? 1 : 0;
+            var missileAtSeaSurface = new Vector3(position.x, Datum.LocalSeaY, position.z);
+            if (isUnderTheSea != 0)
+            {
+                detonationEffect = Object.Instantiate(warhead.underwaterEffect, Datum.origin);
+                detonationEffect.transform.SetPositionAndRotation(missileAtSeaSurface, Quaternion.identity);
+            }
+            else
+            {
+                if (hitTerrain)
+                {
+                    detonationEffect = Object.Instantiate(warhead.terrainEffect, Datum.origin);
+                    detonationEffect.transform.SetPositionAndRotation(position, Quaternion.LookRotation(normal));
+                }
+                
+                if (hitArmor)
+                {
+                    detonationEffect = Object.Instantiate(warhead.armorEffect, Datum.origin);
+                    detonationEffect.transform.SetPositionAndRotation(position, Quaternion.LookRotation(normal));
+                }
+                
+                var hitWaterSurface = hitTerrain ||
+                                      Physics.Linecast(position, position - Vector3.up * blastPower, out var hitInfo,
+                                          64 /*0x40*/) && hitInfo.point.y > (double)Datum.LocalSeaY;
+                if (warhead.waterSurfaceEffect != null && !hitWaterSurface &&
+                    position.y < Datum.LocalSeaY + (double)blastPower && position.y > Datum.LocalSeaY + 1.0)
+                {
+                    var gameObject2 = Object.Instantiate(warhead.waterSurfaceEffect, Datum.origin);
+                    gameObject2.transform.SetPositionAndRotation(missileAtSeaSurface, Quaternion.identity);
+                    Object.Destroy(gameObject2, 30f);
+                }
+            }
+            
+            if (detonationEffect == null)
+            {
+                detonationEffect = Object.Instantiate(warhead.airEffect, Datum.origin);
+                detonationEffect.transform.SetPositionAndRotation(position, FastMath.LookRotation(rb.velocity));
+            }
+            
+            if (blastYield > 200.0)
+            {
+                var shockwave = detonationEffect.GetComponentInChildren<Shockwave>();
+                if (!(shockwave != null))
+                    return;
+                var swWeaponTypeStorage = Plugin.ShockwaveWeaponStorage.Get(shockwave);
+                swWeaponTypeStorage.WeaponName = weaponName;
+                shockwave.SetOwner(ownerID, blastYield * 1E-06f);
+            }
+            else
+                Object.Destroy(detonationEffect, 30f);
+        }
     }
 }

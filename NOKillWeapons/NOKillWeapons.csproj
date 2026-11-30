@@ -42,7 +42,7 @@
 
     <!-- NOKW API include -->
     <ItemGroup>
-        <ProjectReference Include="../KillWeaponsApi/KillWeaponsApi.csproj" AdditionalProperties="NUCLEAR_OPTION_SERVER_REFERENCES=$(NUCLEAR_OPTION_SERVER_REFERENCES)"/>
+        <ProjectReference Include="../KillWeaponsApi/KillWeaponsApi.csproj" AdditionalProperties="NUCLEAR_OPTION_SERVER_REFERENCES=$(NUCLEAR_OPTION_SERVER_REFERENCES);BaseIntermediateOutputPath=obj/client/;MSBuildProjectExtensionsPath=$(MSBuildThisFileDirectory)../KillWeaponsApi/obj/;BaseOutputPath=bin/client/"/>    
     </ItemGroup>
 
     <!-- BepInEx Package References -->

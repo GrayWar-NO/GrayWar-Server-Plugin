@@ -52,7 +52,7 @@ public static class TakeDamageExtensions
                 break;
         }
     }
-
+    
     private static void TakeDamage(
         this Missile missile,
         float pierceDamage,
@@ -70,7 +70,7 @@ public static class TakeDamageExtensions
             missile.Detonate(-missile.rb.velocity, false, false);
             NetworkSceneSingleton<MessageManager>.i.RpcBombFailMessage(missile.persistentID, impactDamage / 9.81f);
         }
-
+        
         if (dealerID == missile.persistentID ||
             dealerID == missile.ownerID ||
             dealerID.NotValid ||
@@ -94,10 +94,9 @@ public static class TakeDamageExtensions
             missile.RecordDamage(dealerID, 1000f, weaponName);
             missile.ReportKilled();
         }
-
         missile.Detonate(missile.rb.velocity, false, false);
     }
-
+    
     private static void TakeDamage(
         this Turbofan turbofan,
         float pierceDamage,
@@ -114,19 +113,21 @@ public static class TakeDamageExtensions
         }
         else
         {
-            var pierceAfterArmor = Mathf.Max(pierceDamage - turbofan.armorProperties.pierceArmor, 0.0f) / Mathf.Max(turbofan.armorProperties.pierceTolerance, 0.01f);
-            var blastAfterArmor = blastDamage * amountAffected / Mathf.Max(turbofan.armorProperties.blastTolerance, 0.01f);
-            var fireAfterArmor = Mathf.Max(fireDamage - turbofan.armorProperties.fireArmor, 0.0f) / Mathf.Max(turbofan.armorProperties.fireTolerance, 0.01f);
+            var pierceAfterArmor = Mathf.Max(pierceDamage - turbofan.armorProperties.pierceArmor, 0.0f) /
+                                   Mathf.Max(turbofan.armorProperties.pierceTolerance, 0.01f);
+            var blastAfterArmor =
+                blastDamage * amountAffected / Mathf.Max(turbofan.armorProperties.blastTolerance, 0.01f);
+            var fireAfterArmor = Mathf.Max(fireDamage - turbofan.armorProperties.fireArmor, 0.0f) /
+                                 Mathf.Max(turbofan.armorProperties.fireTolerance, 0.01f);
             var totalDmg = pierceAfterArmor + blastAfterArmor + fireAfterArmor + impactDamage;
             if (totalDmg <= 0.0 || turbofan.aircraft == null)
                 return;
             if (dealerID.IsValid && dealerID != turbofan.aircraft.persistentID)
                 turbofan.aircraft.RecordDamage(dealerID, totalDmg, weaponName);
-            turbofan.aircraft.RpcDamage(turbofan.damageIndex, new DamageInfo(pierceAfterArmor, blastAfterArmor, fireAfterArmor, impactDamage));
+            turbofan.aircraft.RpcDamage(turbofan.damageIndex,
+                new DamageInfo(pierceAfterArmor, blastAfterArmor, fireAfterArmor, impactDamage));
         }
-   
     }
-
     private static void TakeDamage(
         this MountedCargo cargo,
         float pierceDamage,
@@ -150,10 +151,11 @@ public static class TakeDamageExtensions
             cargo.attachedUnit.RecordDamage(dealerID, totalDamageAmount, weaponName);
         if (!cargo.id.HasValue)
             return;
-        cargo.attachedUnit.RpcDamage(cargo.id.Value,
+        cargo.attachedUnit.RpcDamage(
+            cargo.id.Value,
             new DamageInfo(pierceAfterArmour, blastAfterArmour, fireAfterArmour, impactDamage));
     }
-
+    
     private static void TakeDamage(
         this UnitPart part,
         float pierceDamage,
@@ -190,9 +192,10 @@ public static class TakeDamageExtensions
                 if (part.parentUnit is not Scenery)
                     part.parentUnit.ReportKilled();
             }
-
+            
             part.parentUnit.RpcDamage(part.id,
                 new DamageInfo(pierceAfterArmour, blastAfterArmour, fireAfterArmour, impactDamage));
+            
             if (part.attachInfo == null ||
                 part.attachInfo.detachedFromParentPart ||
                 (double)part.hitPoints - damageAmount >= part.structuralThreshold
