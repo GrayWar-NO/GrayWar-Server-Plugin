@@ -146,7 +146,7 @@ public static class MissileExtensions
                 var shockwave = detonationEffect.GetComponentInChildren<Shockwave>();
                 if (!(shockwave != null))
                     return;
-                var swWeaponTypeStorage = Plugin.ShockwaveWeaponStorage.Get(shockwave);
+                var swWeaponTypeStorage = ShockwaveWeaponTypeStorage.Get(shockwave);
                 swWeaponTypeStorage.WeaponName = weaponName;
                 shockwave.SetOwner(ownerID, blastYield * 1E-06f);
             }

@@ -426,18 +426,26 @@ class PatchShockwaveUpdate
 {
     static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        var storageField = typeof(Plugin).GetField(nameof(Plugin.ShockwaveWeaponStorage),
-            BindingFlags.Static | BindingFlags.Public);
         var getMethod = typeof(ShockwaveWeaponTypeStorage).GetMethod(nameof(ShockwaveWeaponTypeStorage.Get));
         var wpnNameField = typeof(ShockwaveWeaponTypeLog).GetField(nameof(ShockwaveWeaponTypeLog.WeaponName));
         
         var loader = new[]
         {
-            new CodeInstruction(OpCodes.Ldsfld, storageField),
             new CodeInstruction(OpCodes.Ldarg_0),
-            new CodeInstruction(OpCodes.Callvirt, getMethod),
+            new CodeInstruction(OpCodes.Call, getMethod),
             new CodeInstruction(OpCodes.Ldfld, wpnNameField)
         };
         return HasShockwaveReachedTranspiler.Inject(instructions, loader);
+    }
+}
+
+[HarmonyPatch(typeof(Shockwave), nameof(Shockwave.Start))]
+class PatchShockwaveCreate
+{
+    [HarmonyPostfix]
+    static void Postfix(Shockwave __instance)
+    {
+        // TODO add attribution from UnitPartPatch
+        Plugin.Logger.LogDebug($"Shockwave started: {__instance.gameObject.GetType()}, {__instance.gameObject.name}");
     }
 }

@@ -197,7 +197,10 @@ public static class WeaponLoggingExtensions
             _ => KillType.Vehicle
         };
         Plugin.OnKillBacking?.Invoke(killerPUnit, killedUnit, killedType, killerWeaponName, isTeamKill);
-
+        
+        if (killerWeaponName.IsNullOrWhiteSpace() && killerPUnit != null)
+            Plugin.Logger.LogWarning("Killer weapon name is null or whitespace");
+        
         if (NetworkSceneSingleton<MessageManager>.i == null)
             return;
         NetworkSceneSingleton<MessageManager>.i.RpcKillMessage(killerID, unit.persistentID, killedType);
