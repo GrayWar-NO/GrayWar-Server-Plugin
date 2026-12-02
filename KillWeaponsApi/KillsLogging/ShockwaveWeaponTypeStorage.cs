@@ -17,17 +17,17 @@ public class ShockwaveWeaponTypeLog
 /// <summary>
 /// storage class for attaching weapon types to shockwaves
 /// </summary>
-public class ShockwaveWeaponTypeStorage
+public static class ShockwaveWeaponTypeStorage
 {
-    private readonly ConditionalWeakTable<Shockwave, ShockwaveWeaponTypeLog> _table = new();
+    private static readonly ConditionalWeakTable<Shockwave, ShockwaveWeaponTypeLog> Table = new();
 
     /// <summary>
     /// Get the weapon storage for an unit.
     /// </summary>
     /// <param name="shockwave"></param>
     /// <returns></returns>
-    public ShockwaveWeaponTypeLog Get(Shockwave shockwave)
+    public static ShockwaveWeaponTypeLog Get(Shockwave shockwave)
     {
-        return _table.GetOrCreateValue(shockwave);
+        return Table.GetOrCreateValue(shockwave);
     }
 }

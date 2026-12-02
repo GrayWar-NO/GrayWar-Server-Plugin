@@ -4,7 +4,6 @@ using BepInEx.Logging;
 using HarmonyLib;
 using JetBrains.Annotations;
 using NOKW.API.KillsLogging;
-using NuclearOption.Networking;
 
 namespace NOKW.API;
 
@@ -56,11 +55,6 @@ public class Plugin: BaseUnityPlugin
     /// Weapon type storage for weapon kill detection.
     /// </summary>
     public static readonly UnitWeaponLogStorage WeaponStorage = new();
-    
-    /// <summary>
-    /// Weapon name storage for shockwaves.
-    /// </summary>
-    public static readonly ShockwaveWeaponTypeStorage ShockwaveWeaponStorage = new();
     
     private void Awake()
     {
