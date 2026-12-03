@@ -36,13 +36,6 @@ public static class TakeDamageExtensions
                 missile.TakeDamage(pierceDamage, blastDamage, amountAffected, fireDamage, impactDamage, dealerID,
                     weaponName);
                 break;
-#pragma warning disable CS0618 // Type or member is obsolete
-            // This branch is obsolete, but I'll keep it around in case other mods that reference this decide to still use mountedCargo.
-            case MountedCargo cargo:
-                cargo.TakeDamage(pierceDamage, blastDamage, amountAffected, fireDamage, impactDamage, dealerID,
-                    weaponName);
-                break;
-#pragma warning restore CS0618 // Type or member is obsolete
             case Turbofan turbofan:
                 turbofan.TakeDamage(pierceDamage, blastDamage, amountAffected, fireDamage, impactDamage, dealerID,
                     weaponName);
@@ -132,35 +125,6 @@ public static class TakeDamageExtensions
                 new DamageInfo(pierceAfterArmor, blastAfterArmor, fireAfterArmor, impactDamage));
         }
     }
-    [Obsolete("Obsolete")]
-    private static void TakeDamage(
-        this MountedCargo cargo,
-        float pierceDamage,
-        float blastDamage,
-        float amountAffected,
-        float fireDamage,
-        float impactDamage,
-        PersistentID dealerID,
-        string weaponName)
-    {
-        var pierceAfterArmour = Mathf.Max(pierceDamage - cargo.armorProperties.pierceArmor, 0.0f) /
-                                Mathf.Max(cargo.armorProperties.pierceTolerance, 0.01f);
-        var blastAfterArmour = Mathf.Max(blastDamage - cargo.armorProperties.blastArmor, 0.0f) * amountAffected /
-                               Mathf.Max(cargo.armorProperties.blastTolerance, 0.01f);
-        var fireAfterArmour = Mathf.Max(fireDamage - cargo.armorProperties.fireArmor, 0.0f) /
-                              Mathf.Max(cargo.armorProperties.fireTolerance, 0.01f);
-        var totalDamageAmount = pierceAfterArmour + blastAfterArmour + fireAfterArmour + impactDamage;
-        if (cargo.attachedUnit == null || totalDamageAmount <= 0.0)
-            return;
-        if (dealerID.IsValid && dealerID != cargo.attachedUnit.persistentID)
-            cargo.attachedUnit.RecordDamage(dealerID, totalDamageAmount, weaponName);
-        if (cargo.id.NotValid)
-            return;
-        cargo.attachedUnit.RpcDamage(
-            cargo.id,
-            new DamageInfo(pierceAfterArmour, blastAfterArmour, fireAfterArmour, impactDamage));
-    }
-    
     private static void TakeDamage(
         this UnitPart part,
         float pierceDamage,
