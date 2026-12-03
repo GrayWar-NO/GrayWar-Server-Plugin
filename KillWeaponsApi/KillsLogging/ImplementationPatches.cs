@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
+using BepInEx;
 using HarmonyLib;
 using UnityEngine;
 using OpCodes = System.Reflection.Emit.OpCodes;
@@ -442,10 +443,13 @@ class PatchShockwaveUpdate
 [HarmonyPatch(typeof(Shockwave), nameof(Shockwave.Start))]
 class PatchShockwaveCreate
 {
+    [HarmonyPatch]
     [HarmonyPostfix]
     static void Postfix(Shockwave __instance)
     {
-        // TODO add attribution from UnitPartPatch
-        Plugin.Logger.LogDebug($"Shockwave started: {__instance.gameObject.GetType()}, {__instance.gameObject.name}");
+        var name = UnitPartDamageEffectStorage.Get(__instance.gameObject).WeaponName;
+        if (name.IsNullOrWhiteSpace()) return;
+        var swLog = ShockwaveWeaponTypeStorage.Get(__instance);
+        swLog.WeaponName = name;
     }
 }
