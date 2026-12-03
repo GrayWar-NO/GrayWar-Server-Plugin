@@ -26,7 +26,7 @@ public class WeatherSession : ConfigurableVoteSession<WeatherSession, EquatableW
     protected override EquatableWeatherSet? DefaultVote => null;
     
     /// <inheritdoc />
-    protected override string ValueStringGetter(EquatableWeatherSet value) => value.Set.displayName.ToLower();
+    protected override string ValueStringGetter(EquatableWeatherSet value) => value.Set.displayName.ToLowerInvariant();
     
     /// <inheritdoc />
     protected override void OnPass(EquatableWeatherSet outcome)

@@ -1,6 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
+using BepInEx;
 using NuclearOption.Networking;
 using UnityEngine;
 
@@ -110,7 +110,7 @@ public static class WeaponLoggingExtensions
         ulong? killerSteamID;
         Aircraft? killerAircraft;
 
-        var killerIsUnit = UnitRegistry.TryGetUnit(killerID, out var killerUnit);
+        UnitRegistry.TryGetUnit(killerID, out var killerUnit);
         UnitRegistry.TryGetPersistentUnit(killerID, out var killerPUnit);
         if (killerUnit is Aircraft killerAircraftUnit)
         {
