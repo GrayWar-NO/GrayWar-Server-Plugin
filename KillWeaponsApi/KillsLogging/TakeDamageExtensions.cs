@@ -1,4 +1,3 @@
-using System;
 using NuclearOption.SavedMission;
 using UnityEngine;
 
