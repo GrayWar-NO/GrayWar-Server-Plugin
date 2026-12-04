@@ -63,7 +63,7 @@ public class GwServerPlugin : BaseUnityPlugin
         WeatherRandomizer = new WeatherRandomizer(Config);
         Logger.LogInfo("Loaded WeatherRandomizer");
 
-        MissionBalance = new MissionBalanceService();
+        MissionBalance = new MissionBalanceService(Config);
         Logger.LogInfo("Loaded MissionBalanceService");
         
         RestartService.Initialize(Config);

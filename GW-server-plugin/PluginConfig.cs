@@ -24,9 +24,6 @@ public static class PluginConfig
     internal static ConfigEntry<float>? WrecksDecay;
     internal const float DefaultWrecksDecay = 5;
     
-    internal static ConfigEntry<int>? MaxFactionPlayerCountDiff;
-    internal const int DefaultMaxPlayerCountDiff = 2;
-    
     internal static ConfigEntry<bool>? UseStaffTag;
     internal const bool DefaultUseStaffTag = true;
     
@@ -83,10 +80,6 @@ public static class PluginConfig
         GwServerPlugin.Logger.LogDebug($"MaxWrecks: {MaxWrecks.Value}");
         WrecksDecay = config.Bind(GeneralSection, "Wrecks decay time (in minutes)", DefaultWrecksDecay);
         GwServerPlugin.Logger.LogDebug($"WrecksDecay: {WrecksDecay.Value}");
-        
-        MaxFactionPlayerCountDiff =
-            config.Bind(GeneralSection, "Max faction player count difference", DefaultMaxPlayerCountDiff);
-        GwServerPlugin.Logger.LogDebug($"MaxFactionPlayerCountDiff: {MaxFactionPlayerCountDiff.Value}");
         
         Moderators = config.Bind(GeneralSection, "Moderators", DefaultModerators,
             "A list of moderators who have access to moderator commands. Separate steam IDs with a semicolon.");
