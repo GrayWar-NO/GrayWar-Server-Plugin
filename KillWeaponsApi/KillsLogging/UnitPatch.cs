@@ -13,12 +13,13 @@ public class UnitPatch
     /// 
     /// </summary>
     /// <param name="__instance"></param>
+    /// <param name="cause"></param>
     /// <returns></returns>
     [HarmonyPrefix]
-    [HarmonyPatch(nameof(Unit.ReportKilled))]
-    public static bool ReportKilledPrefix(Unit __instance)
+    [HarmonyPatch(nameof(Unit.ReportKilled), typeof(KillCause))]
+    public static bool ReportKilledPrefix(Unit __instance, KillCause cause)
     {
-        WeaponLoggingExtensions.ReportKilled(__instance);
+        WeaponLoggingExtensions.ReportKilled(__instance, cause);
         return false;
     }
 

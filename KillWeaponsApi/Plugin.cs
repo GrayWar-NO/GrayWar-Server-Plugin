@@ -37,13 +37,13 @@ public class Plugin: BaseUnityPlugin
         remove => OnTeamkillBacking -= value;
     }
 
-    internal static Action<PersistentUnit?, PersistentUnit, KillType, string, bool>? OnKillBacking;
+    internal static Action<PersistentUnit?, PersistentUnit, KillType, KillCause, string, bool>? OnKillBacking;
     
     /// <summary>
     ///     This action is triggered when anything is teamkilled
     ///     Args are: Killer, Killed, kill type, weapon name,is teamkill.
     /// </summary>
-    public static event Action<PersistentUnit?, PersistentUnit, KillType, string, bool> OnKill
+    public static event Action<PersistentUnit?, PersistentUnit, KillType, KillCause, string, bool> OnKill
     {
         add => OnKillBacking += value;
         remove => OnKillBacking -= value;
