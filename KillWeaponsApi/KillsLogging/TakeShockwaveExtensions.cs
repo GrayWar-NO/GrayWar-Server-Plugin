@@ -30,12 +30,15 @@ public static class TakeShockwaveExtensions
                 rotor.TakeDamage(0.0f, overpressure - rotor.armorProperties.overpressureLimit, 1f, 0.0f, 0.0f,
                     PersistentID.None, weaponName);
                 break;
+#pragma warning disable CS0618 // Type or member is obsolete
+            // SoftBodyRotor is obsolete, kept for compatibility
             case SoftBodyRotor rotor:
                 if (overpressure <= (double)rotor.armorProperties.overpressureLimit)
                     return;
                 rotor.TakeDamage(0.0f, overpressure - rotor.armorProperties.overpressureLimit, 1f, 0.0f, 0.0f,
                     PersistentID.None, weaponName);
                 break;
+#pragma warning restore CS0618 // Type or member is obsolete
             default:
                 component.TakeShockwave(origin, overpressure, blastPower);
                 break;
