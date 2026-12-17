@@ -23,7 +23,7 @@ public abstract class ConfigurableVoteSession<TSession, TOutcome>(Player initiat
     
     /// <inheritdoc />
     public override string ShortSessionName =>
-        SessionAttribute?.ShortName ?? typeof(TSession).Name.ToLower();
+        SessionAttribute?.ShortName ?? typeof(TSession).Name.ToLowerInvariant();
     
     // ReSharper disable StaticMemberInGenericType
     private static ConfigEntry<int>? _minVoteValidityConfig;

@@ -35,10 +35,6 @@ public static class TakeDamageExtensions
                 missile.TakeDamage(pierceDamage, blastDamage, amountAffected, fireDamage, impactDamage, dealerID,
                     weaponName);
                 break;
-            case MountedCargo cargo:
-                cargo.TakeDamage(pierceDamage, blastDamage, amountAffected, fireDamage, impactDamage, dealerID,
-                    weaponName);
-                break;
             case Turbofan turbofan:
                 turbofan.TakeDamage(pierceDamage, blastDamage, amountAffected, fireDamage, impactDamage, dealerID,
                     weaponName);
@@ -67,7 +63,7 @@ public static class TakeDamageExtensions
             return;
         if (impactDamage > 0.0)
         {
-            missile.Detonate(-missile.rb.velocity, false, false);
+            missile.Detonate(-missile.rb.linearVelocity, false, false);
             NetworkSceneSingleton<MessageManager>.i.RpcBombFailMessage(missile.persistentID, impactDamage / 9.81f);
         }
         
@@ -94,7 +90,7 @@ public static class TakeDamageExtensions
             missile.RecordDamage(dealerID, 1000f, weaponName);
             missile.ReportKilled();
         }
-        missile.Detonate(missile.rb.velocity, false, false);
+        missile.Detonate(missile.rb.linearVelocity, false, false);
     }
     
     private static void TakeDamage(
@@ -128,34 +124,6 @@ public static class TakeDamageExtensions
                 new DamageInfo(pierceAfterArmor, blastAfterArmor, fireAfterArmor, impactDamage));
         }
     }
-    private static void TakeDamage(
-        this MountedCargo cargo,
-        float pierceDamage,
-        float blastDamage,
-        float amountAffected,
-        float fireDamage,
-        float impactDamage,
-        PersistentID dealerID,
-        string weaponName)
-    {
-        var pierceAfterArmour = Mathf.Max(pierceDamage - cargo.armorProperties.pierceArmor, 0.0f) /
-                                Mathf.Max(cargo.armorProperties.pierceTolerance, 0.01f);
-        var blastAfterArmour = Mathf.Max(blastDamage - cargo.armorProperties.blastArmor, 0.0f) * amountAffected /
-                               Mathf.Max(cargo.armorProperties.blastTolerance, 0.01f);
-        var fireAfterArmour = Mathf.Max(fireDamage - cargo.armorProperties.fireArmor, 0.0f) /
-                              Mathf.Max(cargo.armorProperties.fireTolerance, 0.01f);
-        var totalDamageAmount = pierceAfterArmour + blastAfterArmour + fireAfterArmour + impactDamage;
-        if (cargo.attachedUnit == null || totalDamageAmount <= 0.0)
-            return;
-        if (dealerID.IsValid && dealerID != cargo.attachedUnit.persistentID)
-            cargo.attachedUnit.RecordDamage(dealerID, totalDamageAmount, weaponName);
-        if (!cargo.id.HasValue)
-            return;
-        cargo.attachedUnit.RpcDamage(
-            cargo.id.Value,
-            new DamageInfo(pierceAfterArmour, blastAfterArmour, fireAfterArmour, impactDamage));
-    }
-    
     private static void TakeDamage(
         this UnitPart part,
         float pierceDamage,
@@ -196,15 +164,20 @@ public static class TakeDamageExtensions
             part.parentUnit.RpcDamage(part.id,
                 new DamageInfo(pierceAfterArmour, blastAfterArmour, fireAfterArmour, impactDamage));
             
-            if (part.attachInfo == null ||
-                part.attachInfo.detachedFromParentPart ||
-                (double)part.hitPoints - damageAmount >= part.structuralThreshold
-                || part is AeroPart)
+            if (!part.attachInfo.Valid || part.attachInfo.Broken ||
+                part.hitPoints - (double)damageAmount >= part.structuralThreshold)
                 return;
-            part.attachInfo.detachedFromParentPart = true;
-            part.parentUnit.DetachPart(part.id,
-                part.rb != null ? part.rb.GetPointVelocity(part.xform.position) : Vector3.zero,
-                part.xform.position - part.attachInfo.parentPart.transform.position);
+            if (part is AeroPart aeroPart)
+            {
+                if (aeroPart.HasSimplePhysics())
+                    part.parentUnit.BreakPart(part.id,
+                        part.rb != null ? part.rb.GetPointVelocity(part.xform.position) : Vector3.zero,
+                        part.xform.position - part.attachInfo.ParentPart.transform.position);
+            }
+            else
+                part.parentUnit.BreakPart(part.id,
+                    part.rb != null ? part.rb.GetPointVelocity(part.xform.position) : Vector3.zero,
+                    part.xform.position - part.attachInfo.ParentPart.transform.position);
         }
     }
 }

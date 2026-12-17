@@ -77,29 +77,39 @@ public class Plugin : BaseUnityPlugin
         Logger.LogDebug("Unpatched!");
     }
     
-    private static void OnKill(PersistentUnit? killer, PersistentUnit killed, KillType type, string weaponName, bool isTeamkill)
+    private static void OnKill(PersistentUnit? killer, PersistentUnit killed, KillType type, KillCause cause,
+        string weaponName, bool _)
     {
-        LocalKillMessage(killer, killed, type, weaponName);
+        LocalKillMessage(killer, killed, type, cause, weaponName);
     }
     
-    private static void LocalKillMessage(PersistentUnit? killer, PersistentUnit killed, KillType killedType,
+    private static void LocalKillMessage(
+        PersistentUnit? killer,
+        PersistentUnit killedPUnit,
+        KillType killedType,
+        KillCause cause,
         string weaponName)
     {
-        var gotKiller = killer != null;
-        if (!MessageManager.KillFeedFilter(killedType, killer, killed))
+        if (!MessageManager.KillFeedFilter(killedType, killer, killedPUnit))
             return;
-        var killedColor = MessageManager.ColorFromFaction(killed.GetHQ());
-        var verb = killedType.GetVerb(gotKiller);
-        if (!gotKiller)
+        
+        var killedColor = MessageManager.ColorFromFaction(killedPUnit.GetHQ());
+        var verb = killedType.GetVerb(killer != null, cause);
+
+        if (killer == null)
         {
-            var message = $"{killed.unitName.AddColor(killedColor)} {verb}";
+            var message = $"{killedPUnit.unitName.AddColor(killedColor)} {verb}";
             SceneSingleton<GameplayUI>.i.KillFeed(message);
+            if (!(killedPUnit.unit != null) || killedPUnit.unit.IsLocalPlayer ||
+                killedType != KillType.Aircraft)
+                return;
+            AircraftCrashLogger.i.DisplayCrash(killedPUnit.id);
         }
         else
         {
-            var killerColor = MessageManager.ColorFromFaction(killer!.GetHQ());
+            var killed = MessageManager.ColorFromFaction(killer.GetHQ());
             var message =
-                $"{killer.unitName.AddColor(killerColor)} {verb} {killed.unitName.AddColor(killedColor)} with {weaponName}";
+                $"{killer.unitName.AddColor(killed)} {verb} {killedPUnit.unitName.AddColor(killedColor)} with {weaponName}";
             SceneSingleton<GameplayUI>.i.KillFeed(message);
         }
     }

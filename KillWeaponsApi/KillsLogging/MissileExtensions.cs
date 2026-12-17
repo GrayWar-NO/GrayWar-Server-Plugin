@@ -96,7 +96,7 @@ public static class MissileExtensions
             if (warhead.fizzleEffect == null)
                 return;
             Object.Instantiate(warhead.fizzleEffect, Datum.origin).transform
-                .SetPositionAndRotation(rb.position, FastMath.LookRotation(rb.velocity));
+                .SetPositionAndRotation(rb.position, FastMath.LookRotation(rb.linearVelocity));
         }
         else
         {
@@ -138,7 +138,7 @@ public static class MissileExtensions
             if (detonationEffect == null)
             {
                 detonationEffect = Object.Instantiate(warhead.airEffect, Datum.origin);
-                detonationEffect.transform.SetPositionAndRotation(position, FastMath.LookRotation(rb.velocity));
+                detonationEffect.transform.SetPositionAndRotation(position, FastMath.LookRotation(rb.linearVelocity));
             }
             
             if (blastYield > 200.0)
@@ -146,7 +146,7 @@ public static class MissileExtensions
                 var shockwave = detonationEffect.GetComponentInChildren<Shockwave>();
                 if (!(shockwave != null))
                     return;
-                var swWeaponTypeStorage = Plugin.ShockwaveWeaponStorage.Get(shockwave);
+                var swWeaponTypeStorage = ShockwaveWeaponTypeStorage.Get(shockwave);
                 swWeaponTypeStorage.WeaponName = weaponName;
                 shockwave.SetOwner(ownerID, blastYield * 1E-06f);
             }

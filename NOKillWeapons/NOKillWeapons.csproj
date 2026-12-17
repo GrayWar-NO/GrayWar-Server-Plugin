@@ -81,7 +81,17 @@
         <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.2" PrivateAssets="all"/>
     </ItemGroup>
 
-    <Target Name="PostBuild" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' AND '$(ModDestination)' != ''">
+    <Target Name="Cleanup" AfterTargets="Build" Condition="'$(ModDestination)' != ''">
+        <CreateItem Include="$(ModDestination)/$(AssemblyName)/*">
+            <Output TaskParameter="Include" ItemName="OutputFiles"/>
+        </CreateItem>
+
+        <Message Text="Cleaning up files @(OutputFiles) in $(ModDestination)\$(AssemblyName)" Importance="high"/>
+
+        <Delete Files="@(OutputFiles)"/>
+    </Target>
+    
+    <Target Name="CopyRelease" AfterTargets="Cleanup" Condition="'$(Configuration)' == 'Release' AND '$(ModDestination)' != ''">
         <!-- Create an item for all .dll files in the output directory -->
         <CreateItem Include="$(OutDir)*.dll">
             <Output TaskParameter="Include" ItemName="DllFiles"/>
@@ -90,5 +100,20 @@
         <!-- Copy the build output -->
         <Message Text="Copying build output assemblies from $(OutDir)*.dll to $(ModDestination)\$(AssemblyName)" Importance="high"/>
         <Copy SourceFiles="@(DllFiles)" DestinationFolder="$(ModDestination)\$(AssemblyName)"/>
+    </Target>
+
+    <Target Name="CopyDebug" AfterTargets="Cleanup" Condition="'$(Configuration)' == 'Debug' AND '$(ModDestination)' != ''">
+        <!-- Create an item for all .dll files in the output directory -->
+        <CreateItem Include="$(OutDir)*.dll">
+            <Output TaskParameter="Include" ItemName="DllFiles"/>
+        </CreateItem>
+        <CreateItem Include="$(OutDir)*.pdb">
+            <Output TaskParameter="Include" ItemName="PdbFiles"/>
+        </CreateItem>
+
+        <!-- Copy the build output -->
+        <Message Text="Copying build output assemblies from $(OutDir)*.dll to $(ModDestination)\$(AssemblyName)" Importance="high"/>
+        <Copy SourceFiles="@(DllFiles)" DestinationFolder="$(ModDestination)\$(AssemblyName)"/>
+        <Copy SourceFiles="@(PdbFiles)" DestinationFolder="$(ModDestination)\$(AssemblyName)"/>
     </Target>
 </Project>

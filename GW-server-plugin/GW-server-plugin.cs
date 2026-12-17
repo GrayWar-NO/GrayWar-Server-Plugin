@@ -63,7 +63,7 @@ public class GwServerPlugin : BaseUnityPlugin
         WeatherRandomizer = new WeatherRandomizer(Config);
         Logger.LogInfo("Loaded WeatherRandomizer");
 
-        MissionBalance = new MissionBalanceService();
+        MissionBalance = new MissionBalanceService(Config);
         Logger.LogInfo("Loaded MissionBalanceService");
         
         RestartService.Initialize(Config);
@@ -350,7 +350,7 @@ public class GwServerPlugin : BaseUnityPlugin
     }
     
     
-    private static void OnKill(PersistentUnit? killer, PersistentUnit killed, KillType _, string weapon, bool isTeamkill)
+    private static void OnKill(PersistentUnit? killer, PersistentUnit killed, KillType _, KillCause __, string weapon, bool isTeamkill)
     {
         var killedName = GetUnitName(killed);
         

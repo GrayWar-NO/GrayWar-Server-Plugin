@@ -135,6 +135,14 @@
               Condition="Exists('$(ReleaseDestination)\$(AssemblyName)\grpc_csharp_ext.x64.dll')" />    </Target>
 
     <Target Name="CopyAny" AfterTargets="Build" Condition="'$(ModDestination)' != ''">
+        <CreateItem Include="$(ModDestination)/$(AssemblyName)/*">
+            <Output TaskParameter="Include" ItemName="OutputFiles"/>
+        </CreateItem>
+
+        <Message Text="Cleaning up files in $(ModDestination)\$(AssemblyName)" Importance="high"/>
+
+        <Delete Files="@(OutputFiles)"/>
+
         <!-- Create an item for all .dll files in the output directory -->
         <CreateItem Include="$(OutDir)*.dll;$(OutDir)*.so;$(OutDir)*.dylib;$(OutDir)*.pdb">
             <Output TaskParameter="Include" ItemName="BuildDeps"/>
