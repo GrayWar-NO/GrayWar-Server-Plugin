@@ -47,7 +47,7 @@ public class WeatherSession : ConfigurableVoteSession<WeatherSession, EquatableW
         var targetConditions = (index + 0.5f) / length;
         
         // Apply it to the network conditions property
-        LevelInfo.i.Networkconditions = targetConditions;
+        LevelInfo.i.SetWeather(targetConditions, 30);
     }
     
     /// <inheritdoc />
