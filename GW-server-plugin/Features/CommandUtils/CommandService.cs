@@ -106,9 +106,15 @@ public static class CommandService
                 $"You are not authorized to execute command {command.Name}, as it requires the {command.PermissionLevel.ToString()} permission level.");
         }
         
+        foreach (var arg in args)
+            GwServerPlugin.Logger.LogDebug($"Command argument (before): {arg}");
+        
         if (!ValidateConsoleCommandArguments(command, ref args, out var error))
             return ChatCommandResult.ClientError(error);
         TrimNullOrEmpty(ref args);
+
+        foreach (var arg in args)
+            GwServerPlugin.Logger.LogDebug($"Command argument (after): {arg}");
         
         var result = await command.Execute(args);
         result.Message = ChatUtils.ReplaceMentionsWithNames(result.Message);
@@ -198,9 +204,8 @@ public static class CommandService
                 case ChatArgumentType.Player:
                     if (!ChatHelper.TryParseSteamId(currentArg, out var steamId))
                     {
-                        if (PlayerUtils.TryGetSteamIdFromName(currentArg, out steamId))
-                            break;
-                        if (int.TryParse(currentArg, out var id) &&
+                        if (PlayerUtils.TryGetSteamIdFromName(currentArg, out steamId)){}
+                        else if (int.TryParse(currentArg, out var id) &&
                             PlayerIdentificationService.TryGetPlayerById(id, out var playerHandle))
                             steamId = playerHandle!.Value.player.CSteamID;
                         else
