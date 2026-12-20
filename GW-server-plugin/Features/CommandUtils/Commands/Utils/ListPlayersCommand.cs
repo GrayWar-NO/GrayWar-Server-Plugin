@@ -30,7 +30,7 @@ public class ListPlayersCommand(ConfigFile config) : CommonBehaviourCommand(conf
             playerNames[i] = player.MentionArg;
             i++;
         }
-        var response = $"[{players.Count - 1}] ";
+        var response = $"[{players.Count}] ";
         response += string.Join(", ", playerNames);
         return UniTask.FromResult(ChatCommandResult.Ok(response));
     }
