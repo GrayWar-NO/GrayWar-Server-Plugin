@@ -19,7 +19,7 @@
         <PackageId>Graywar.KillWeapons.API</PackageId>
         <Title>Kill Weapons API</Title>
         <Description>A Nuclear Option plugin to get weapons for kills when hosting</Description>
-        <Version>0.35.0.0</Version>
+        <Version>0.35.2.0</Version>
         <Authors>Pauel3312</Authors>
         <PackageTags>nuclear;option;bepinex</PackageTags>
 
