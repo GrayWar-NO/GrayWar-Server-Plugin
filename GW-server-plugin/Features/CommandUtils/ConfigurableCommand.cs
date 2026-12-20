@@ -12,7 +12,10 @@ namespace GW_server_plugin.Features.CommandUtils;
 /// </summary>
 public abstract class ConfigurableCommand : ICommand
 {
-    private string CommandConfigSection => $"{Name} command";
+    /// <summary>
+    ///     Name of the config section for this command.
+    /// </summary>
+    protected string CommandConfigSection => $"{Name} command";
     
     /// <inheritdoc />
     public abstract string Name { get; }

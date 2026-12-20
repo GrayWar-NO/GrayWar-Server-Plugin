@@ -17,8 +17,8 @@ public class DiscordCommand: ConfigurableCommand, IGameCommand
     /// <param name="config"></param>
     public DiscordCommand(ConfigFile config) : base(config)
     {
-        _joinCode = config.Bind("Discord Command", "JoinCode", "zfMMZD4kHE");
-        _url = config.Bind("Discord Command", "URL", "graywar.no");
+        _joinCode = config.Bind(CommandConfigSection, "JoinCode", "zfMMZD4kHE");
+        _url = config.Bind(CommandConfigSection, "URL", "graywar.no");
     }
     
     private readonly ConfigEntry<string> _joinCode;
