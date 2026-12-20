@@ -9,6 +9,7 @@ namespace NOKW.API;
 
 /// <inheritdoc />
 [BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
+[BepInDependency("AryxWeaponryExpansion", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin: BaseUnityPlugin
 {
     private static Harmony? Harmony { get; set; }

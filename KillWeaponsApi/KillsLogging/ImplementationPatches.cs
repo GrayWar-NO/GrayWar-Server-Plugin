@@ -5,99 +5,104 @@ using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using BepInEx;
 using HarmonyLib;
+using JetBrains.Annotations;
 using UnityEngine;
-using OpCodes = System.Reflection.Emit.OpCodes;
-
-// ReSharper disable UnusedMember.Local
-
-// ReSharper disable ArrangeTypeModifiers
 
 namespace NOKW.API.KillsLogging;
 
-[HarmonyPatch(typeof(ARHSeeker), nameof(ARHSeeker.ARHSeeker_OnJam))]
-// ReSharper disable once InconsistentNaming
-class PatchARHSeekerOnJam
+[HarmonyPatch]
+internal class SeekerOnJam
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyTargetMethods]
+    [UsedImplicitly]
+    private static IEnumerable<MethodBase> TargetMethods()
     {
-        return RecordDamageTranspiler.Inject(instructions, "Radar Jamming Pod");
+        yield return AccessTools.Method(typeof(ARHSeeker), nameof(ARHSeeker.ARHSeeker_OnJam));
+        yield return AccessTools.Method(typeof(SARHSeeker), nameof(SARHSeeker.SARHSeeker_OnJam));
+    }
+    
+    [HarmonyPrefix]
+    [HarmonyPatch]
+    internal static void Prefix(object __instance, Unit.JamEventArgs e, out string? __state)
+    {
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = "Radar jamming pod";
+    }
+    
+    [HarmonyFinalizer]
+    [HarmonyPatch]
+    internal static void Finalizer(object __instance, Unit.JamEventArgs e, string? __state)
+    {
+        DamageContext.WeaponName = __state;
     }
 }
 
 [HarmonyPatch(typeof(ARHSeeker), nameof(ARHSeeker.DatalinkMode))]
 // ReSharper disable once InconsistentNaming
-class PatchARHSeekerDatalinkMode
+internal class PatchARHSeekerDatalinkMode
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [HarmonyPatch]
+    internal static void Prefix(ARHSeeker __instance, out string? __state)
     {
-        var missileField = AccessTools.Field(typeof(ARHSeeker), nameof(ARHSeeker.missile));
-        var weaponInfoField = AccessTools.Field(typeof(Missile), nameof(Missile.info));
-        var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
-        var loader = new[]
-        {
-            new CodeInstruction(OpCodes.Ldarg_0),
-            new CodeInstruction(OpCodes.Ldfld, missileField),
-            new CodeInstruction(OpCodes.Ldfld, weaponInfoField),
-            new CodeInstruction(OpCodes.Ldfld, weaponNameField)
-        };
-        return RecordDamageTranspiler.Inject(instructions, loader);
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = __instance.missile.info.weaponName;
+    }
+    
+    [HarmonyFinalizer]
+    [HarmonyPatch]
+    internal static void Finalizer(ARHSeeker __instance, string? __state)
+    {
+        DamageContext.WeaponName = __state;
     }
 }
 
 [HarmonyPatch(typeof(IRSeeker), nameof(IRSeeker.IRLockCheck))]
 // ReSharper disable once InconsistentNaming
-class PatchIRSeekerLockCheck
+internal class PatchIRSeekerLockCheck
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [HarmonyPatch]
+    internal static void Prefix(IRSeeker __instance, out string? __state)
     {
-        var missileField = AccessTools.Field(typeof(IRSeeker), nameof(IRSeeker.missile));
-        var weaponInfoField = AccessTools.Field(typeof(Missile), nameof(Missile.info));
-        var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
-        var loader = new[]
-        {
-            new CodeInstruction(OpCodes.Ldarg_0),
-            new CodeInstruction(OpCodes.Ldfld, missileField),
-            new CodeInstruction(OpCodes.Ldfld, weaponInfoField),
-            new CodeInstruction(OpCodes.Ldfld, weaponNameField)
-        };
-        return RecordDamageTranspiler.Inject(instructions, loader);
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = __instance.missile.info.weaponName;
     }
-}
-
-[HarmonyPatch(typeof(SARHSeeker), nameof(SARHSeeker.SARHSeeker_OnJam))]
-// ReSharper disable once InconsistentNaming
-class PatchSARHSeekerDatalinkMode
-{
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    
+    [HarmonyFinalizer]
+    [HarmonyPatch]
+    internal static void Finalizer(IRSeeker __instance, string? __state)
     {
-        return RecordDamageTranspiler.Inject(instructions, "Radar Jamming Pod");
+        DamageContext.WeaponName = __state;
     }
 }
 
 [HarmonyPatch(typeof(Laser), nameof(Laser.FixedUpdate))]
-class PatchImpactDetectorFixedUpdate
+internal class PatchLaserFixedUpdate
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [HarmonyPatch]
+    internal static void Prefix(Laser __instance, out string? __state)
     {
-        var laserWeaponInfo = AccessTools.Field(typeof(Laser), nameof(Laser.info));
-        var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
-        var loader = new[]
-        {
-            new CodeInstruction(OpCodes.Ldarg_0),
-            new CodeInstruction(OpCodes.Ldfld, laserWeaponInfo),
-            new CodeInstruction(OpCodes.Ldfld, weaponNameField)
-        };
-        
-        return TakeDamageTranspiler.Inject(instructions, loader);
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = __instance.info.weaponName;
+    }
+    
+    [HarmonyFinalizer]
+    [HarmonyPatch]
+    internal static void Finalizer(Laser __instance, string? __state)
+    {
+        DamageContext.WeaponName = __state;
     }
 }
 
 [HarmonyPatch]
-class PatchFuelTankFire
+internal class PatchFuelTankFire
 {
-    static MethodBase TargetMethod()
+    [HarmonyTargetMethod]
+    [UsedImplicitly]
+    private static MethodBase TargetMethod()
     {
-        // 1. Get the original method
         var originalMethod = typeof(FuelTank).GetMethod(nameof(FuelTank.FuelTankFire),
             BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
         
@@ -105,7 +110,6 @@ class PatchFuelTankFire
         
         if (asyncAttr == null)
         {
-            // Fallback just in case the method is no longer async in a future update
             return originalMethod!;
         }
         
@@ -115,122 +119,109 @@ class PatchFuelTankFire
             BindingFlags.NonPublic | BindingFlags.Instance)!;
     }
     
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [UsedImplicitly]
+    private static void Prefix(out string? __state)
     {
-        return TakeDamageTranspiler.Inject(instructions, "Fuel tank fire");
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = "Fuel tank fire";
     }
-}
+    
+    [HarmonyFinalizer]
+    [UsedImplicitly]
+    private static Exception? Finalizer(Exception? __exception, string? __state)
+    {
+        DamageContext.WeaponName = __state;
+        return __exception;
+    }}
 
 [HarmonyPatch(typeof(AeroPart), nameof(AeroPart.OnCollisionEnter))]
-class PatchCollisionDamage
+internal class PatchCollisionDamage
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [UsedImplicitly]
+    private static void Prefix(out string? __state)
     {
-        return GenericTranspiler.Inject(instructions, "Collision",
-            AccessTools.Method(typeof(UnitPart), nameof(UnitPart.TakeDamage)),
-            AccessTools.Method(typeof(TakeDamageExtensions), nameof(TakeDamageExtensions.TakeDamage), [
-                typeof(UnitPart),
-                typeof(float),
-                typeof(float),
-                typeof(float),
-                typeof(float),
-                typeof(float),
-                typeof(PersistentID),
-                typeof(string)
-            ]));
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = "Collision";
     }
+    
+    [HarmonyFinalizer]
+    [UsedImplicitly]
+    private static Exception? Finalizer(Exception? __exception, string? __state)
+    {
+        DamageContext.WeaponName = __state;
+        return __exception;
+    }    
 }
 
 [HarmonyPatch(typeof(DamageParticles), nameof(DamageParticles.SlowUpdate))]
-class PatchSlowFireUpdate
+internal class PatchSlowFireUpdate
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [UsedImplicitly]
+    private static void Prefix(out string? __state)
     {
-        return TakeDamageTranspiler.Inject(instructions, "Fire");
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = "Fire";
+    }
+    
+    [HarmonyFinalizer]
+    [UsedImplicitly]
+    private static Exception? Finalizer(Exception? __exception, string? __state)
+    {
+        DamageContext.WeaponName = __state;
+        return __exception;
     }
 }
 
 [HarmonyPatch(typeof(BulletSim.Bullet), nameof(BulletSim.Bullet.TrajectoryTrace))]
-class PatchBulletTrajectoryTrace
+internal class PatchBulletTrajectoryTrace
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [UsedImplicitly]
+    private static void Prefix(WeaponInfo info, out string? __state)
     {
-        var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
-        
-        var loader = new[]
-        {
-            new CodeInstruction(OpCodes.Ldarg_2),
-            new CodeInstruction(OpCodes.Ldfld, weaponNameField)
-        };
-        
-        var newInstr = TakeDamageTranspiler.Inject(instructions, loader);
-        return BlastFragTranspiler.Inject(newInstr, loader);
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = info.weaponName;
+    }
+    
+    [HarmonyFinalizer]
+    [UsedImplicitly]
+    private static Exception? Finalizer(Exception? __exception, string? __state)
+    {
+        DamageContext.WeaponName = __state;
+        return __exception;
     }
 }
 
 [HarmonyPatch(typeof(ImpactDetector), nameof(ImpactDetector.FixedUpdate))]
-class PatchImpactDetectorSlingHookUpdate
+internal class PatchImpactDetectorFixedUpdate
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [UsedImplicitly]
+    private static void Prefix(out string? __state)
     {
-        return TakeDamageTranspiler.Inject(instructions, "Sling hook ripped off");
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = "Ground impact";
     }
-}
-
-[HarmonyPatch(typeof(Missile), nameof(Missile.UserCode_RpcDetonate_897349600))]
-class PatchMissileRPCDetonate
-{
-    private static readonly Type[] OriginalParameters =
-    [
-        typeof(Rigidbody),
-        typeof(PersistentID),
-        typeof(Vector3),
-        typeof(Vector3),
-        typeof(bool),
-        typeof(float),
-        typeof(bool),
-        typeof(bool)
-    ];
     
-    private static readonly Type[] NewParameters =
-    [
-        typeof(Missile.Warhead),
-        typeof(Rigidbody),
-        typeof(PersistentID),
-        typeof(Vector3),
-        typeof(Vector3),
-        typeof(bool),
-        typeof(float),
-        typeof(bool),
-        typeof(bool),
-        typeof(string)
-    ];
-    
-    private static readonly MethodInfo Original =
-        AccessTools.Method(typeof(Missile.Warhead), nameof(Missile.Warhead.Detonate), OriginalParameters);
-    
-    private static readonly MethodInfo Replacement =
-        AccessTools.Method(typeof(MissileExtensions), nameof(MissileExtensions.Detonate), NewParameters);
-    
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyFinalizer]
+    [UsedImplicitly]
+    private static Exception? Finalizer(Exception? __exception, string? __state)
     {
-        var missileInfo = AccessTools.Field(typeof(Missile), nameof(Missile.info));
-        var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
-        var loader = new[]
-        {
-            new CodeInstruction(OpCodes.Ldarg_0),
-            new CodeInstruction(OpCodes.Ldfld, missileInfo),
-            new CodeInstruction(OpCodes.Ldfld, weaponNameField)
-        };
-        
-        return GenericTranspiler.Inject(instructions, loader, Original, Replacement);
-    }
+        DamageContext.WeaponName = __state;
+        return __exception;
+    }    
 }
 
 [HarmonyPatch]
-class PatchUnitHitOnPhysicsFrame
+internal class PatchUnitHitOnPhysicsFrame
 {
-    static MethodBase TargetMethod()
+    
+    [UsedImplicitly]
+    [HarmonyTargetMethod]
+    private static MethodBase TargetMethod()
     {
         // Get the async state machine generated for HitOnPhysicsFrame
         var method = AccessTools.Method(typeof(Unit), nameof(Unit.HitOnPhysicsFrame));
@@ -243,8 +234,9 @@ class PatchUnitHitOnPhysicsFrame
             AccessTools.Method(attr.StateMachineType, "MoveNext");
     }
     
-    
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [UsedImplicitly]
+    [HarmonyTranspiler]
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var list = new List<CodeInstruction>(instructions);
         var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
@@ -301,60 +293,71 @@ class PatchUnitHitOnPhysicsFrame
 }
 
 [HarmonyPatch(typeof(Missile), nameof(Missile.PenetrateObject))]
-class PatchMissilePenetrateObject
+internal class PatchMissilePenetrateObject
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [UsedImplicitly]
+    private static void Prefix(Missile __instance, out string? __state)
     {
-        var missileWeaponInfo = AccessTools.Field(typeof(Missile), nameof(Missile.info));
-        var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
-        var loader = new[]
-        {
-            new CodeInstruction(OpCodes.Ldarg_0),
-            new CodeInstruction(OpCodes.Ldfld, missileWeaponInfo),
-            new CodeInstruction(OpCodes.Ldfld, weaponNameField)
-        };
-        
-        return ArmorPenetrateTranspiler.Inject(instructions, loader);
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = __instance.info.weaponName;
+    }
+    
+    [HarmonyFinalizer]
+    [UsedImplicitly]
+    private static Exception? Finalizer(Exception? __exception, string? __state)
+    {
+        DamageContext.WeaponName = __state;
+        return __exception;
     }
 }
 
 [HarmonyPatch(typeof(Unit), nameof(Unit.RegisterHit))]
-class PatchUnitRegisterHit
+internal class PatchUnitRegisterHit
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [UsedImplicitly]
+    private static void Prefix(WeaponInfo weaponInfo, out string? __state)
     {
-        var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
-        var loader = new[]
-        {
-            new CodeInstruction(OpCodes.Ldarg_S, 4),
-            new CodeInstruction(OpCodes.Ldfld, weaponNameField)
-        };
-        
-        return ArmorPenetrateTranspiler.Inject(instructions, loader);
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = weaponInfo.weaponName;
     }
+    
+    [HarmonyFinalizer]
+    [UsedImplicitly]
+    private static Exception? Finalizer(Exception? __exception, string? __state)
+    {
+        DamageContext.WeaponName = __state;
+        return __exception;
+    }    
 }
 
 [HarmonyPatch(typeof(ExplosionTester), nameof(ExplosionTester.Detonate))]
-class PatchExplosionTester
+internal class PatchExplosionTester
 {
     [HarmonyPrefix]
-    // ReSharper disable once InconsistentNaming
-    public static bool Detonate(ExplosionTester __instance)
+    [UsedImplicitly]
+    private static void Prefix(out string? __state)
     {
-        DamageEffectExtensions.BlastFrag(
-            __instance.yieldSlider.value * __instance.yieldSlider.value,
-            __instance.explosionPoint.transform.position,
-            PersistentID.None,
-            PersistentID.None,
-            "Explosion tester");
-        return false;
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = "Explosion tester";
+    }
+    
+    [HarmonyFinalizer]
+    [UsedImplicitly]
+    private static Exception? Finalizer(Exception? __exception, string? __state)
+    {
+        DamageContext.WeaponName = __state;
+        return __exception;
     }
 }
 
 [HarmonyPatch]
-class PatchMissileExplosionForceOnPhysicsFrame
+internal class PatchMissileExplosionForceOnPhysicsFrame
 {
-    static MethodBase TargetMethod()
+    [HarmonyTargetMethod]
+    [UsedImplicitly]
+    private static MethodBase TargetMethod()
     {
         // Get the async state machine generated for HitOnPhysicsFrame
         var method = AccessTools.Method(typeof(Missile), nameof(Missile.ExplosionForceOnPhysicsFrame));
@@ -371,8 +374,9 @@ class PatchMissileExplosionForceOnPhysicsFrame
         return tm;
     }
     
-    
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyTranspiler]
+    [UsedImplicitly]
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var missileWeaponInfo = AccessTools.Field(typeof(Missile), nameof(Missile.info));
         var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
@@ -414,38 +418,51 @@ class PatchMissileExplosionForceOnPhysicsFrame
 }
 
 [HarmonyPatch(typeof(Explosion), nameof(Explosion.SimulateForce))]
-class PatchExplosionSimForce
+internal class PatchExplosionSimForce
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [UsedImplicitly]
+    private static void Prefix(out string? __state)
     {
-        return TakeShockwaveTranspiler.Inject(instructions, "Unknown Codepath Explosion.SimulateForce");
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = "Unknown Codepath Explosion.SimulateForce";
+    }
+    
+    [HarmonyFinalizer]
+    [UsedImplicitly]
+    private static Exception? Finalizer(Exception? __exception, string? __state)
+    {
+        DamageContext.WeaponName = __state;
+        return __exception;
     }
 }
 
 [HarmonyPatch(typeof(Shockwave), nameof(Shockwave.Update))]
-class PatchShockwaveUpdate
+internal class PatchShockwaveUpdate
 {
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    [HarmonyPrefix]
+    [UsedImplicitly]
+    private static void Prefix(Shockwave __instance, out string? __state)
     {
-        var getMethod = typeof(ShockwaveWeaponTypeStorage).GetMethod(nameof(ShockwaveWeaponTypeStorage.Get));
-        var wpnNameField = typeof(ShockwaveWeaponTypeLog).GetField(nameof(ShockwaveWeaponTypeLog.WeaponName));
-        
-        var loader = new[]
-        {
-            new CodeInstruction(OpCodes.Ldarg_0),
-            new CodeInstruction(OpCodes.Call, getMethod),
-            new CodeInstruction(OpCodes.Ldfld, wpnNameField)
-        };
-        return HasShockwaveReachedTranspiler.Inject(instructions, loader);
+        __state = DamageContext.WeaponName;
+        DamageContext.WeaponName = ShockwaveWeaponTypeStorage.Get(__instance).WeaponName;
+    }
+    
+    [HarmonyFinalizer]
+    [UsedImplicitly]
+    private static Exception? Finalizer(Exception? __exception, string? __state)
+    {
+        DamageContext.WeaponName = __state;
+        return __exception;
     }
 }
 
 [HarmonyPatch(typeof(Shockwave), nameof(Shockwave.Start))]
-class PatchShockwaveCreate
+internal class PatchShockwaveCreate
 {
     [HarmonyPatch]
     [HarmonyPostfix]
-    static void Postfix(Shockwave __instance)
+    private static void Postfix(Shockwave __instance)
     {
         var name = UnitPartDamageEffectStorage.Get(__instance.gameObject).WeaponName;
         if (name.IsNullOrWhiteSpace()) return;

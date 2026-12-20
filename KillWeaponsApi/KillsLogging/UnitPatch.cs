@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using System.Collections.Generic;
 using HarmonyLib;
 
 namespace NOKW.API.KillsLogging;
@@ -30,26 +30,30 @@ public class UnitPatch
     /// <param name="lastDamagedBy"></param>
     /// <param name="damageAmount"></param>
     /// <returns></returns>
-    [HarmonyPrefix]
+    [HarmonyPostfix]
     [HarmonyPatch(nameof(Unit.RecordDamage))]
-    public static bool RecordDamagePrefix(Unit __instance, PersistentID lastDamagedBy, float damageAmount)
+    public static void RecordDamagePostfix(Unit __instance, PersistentID lastDamagedBy, float damageAmount)
     {
-        __instance.RecordDamage(lastDamagedBy, damageAmount, "Unknown modded way of killing");
-        return false;
-    }
-    
-    /// <summary>
-    /// Original recordDamage for calling without triggering the prefix.
-    /// </summary>
-    /// <param name="instance"></param>
-    /// <param name="lastDamagedBy"></param>
-    /// <param name="damageAmount"></param>
-    [HarmonyPatch(nameof(Unit.RecordDamage))]
-    [HarmonyReversePatch]
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public static void OriginalRecordDamage(Unit instance, PersistentID lastDamagedBy, float damageAmount)
-    {
+        var weaponName = DamageContext.WeaponName ?? "Unknown modded way of killing";
         
+        var state = Plugin.WeaponStorage.Get(__instance);
+        var weaponCredit = state.WeaponCredit;
+        
+        if (!weaponCredit.TryGetValue(lastDamagedBy, out var existingDamageCredit))
+        {
+            existingDamageCredit = new Dictionary<string, float>
+            {
+                [weaponName] = damageAmount
+            };
+        }
+        else
+        {
+            existingDamageCredit[weaponName] =
+                existingDamageCredit.TryGetValue(weaponName, out var current)
+                    ? current + damageAmount
+                    : damageAmount;
+        }
+        
+        weaponCredit[lastDamagedBy] = existingDamageCredit;
     }
-    
 }

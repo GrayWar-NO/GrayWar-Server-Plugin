@@ -11,49 +11,6 @@ namespace NOKW.API.KillsLogging;
 public static class WeaponLoggingExtensions
 {
     /// <summary>
-    /// Records damage on a unit.
-    /// </summary>
-    /// <param name="unit"></param>
-    /// <param name="lastDamagedBy"></param>
-    /// <param name="damageAmount"></param>
-    /// <param name="weaponName"></param>
-    // ReSharper disable once ConvertToExtensionBlock
-    public static void RecordDamage(
-        this Unit? unit,
-        PersistentID lastDamagedBy,
-        float damageAmount,
-        string weaponName)
-    {
-        if (unit == null)
-        {
-            Plugin.Logger.LogError("Unit is null in recordDamage!");
-            return;
-        }
-        
-        UnitPatch.OriginalRecordDamage(unit, lastDamagedBy, damageAmount);
-        
-        var state = Plugin.WeaponStorage.Get(unit);
-        var weaponCredit = state.WeaponCredit;
-        
-        if (!weaponCredit.TryGetValue(lastDamagedBy, out var existingDamageCredit))
-        {
-            existingDamageCredit = new Dictionary<string, float>
-            {
-                [weaponName] = damageAmount
-            };
-        }
-        else
-        {
-            existingDamageCredit[weaponName] =
-                existingDamageCredit.TryGetValue(weaponName, out var current)
-                    ? current + damageAmount
-                    : damageAmount;
-        }
-        
-        weaponCredit[lastDamagedBy] = existingDamageCredit;
-    }
-    
-    /// <summary>
     /// Unit.ReportKilled implementation that takes the weapon logging into account.
     /// </summary>
     public static void ReportKilled(this Unit unit, KillCause cause)

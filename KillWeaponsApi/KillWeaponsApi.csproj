@@ -5,6 +5,8 @@
         <ApiBuildVariant Condition="'$(ApiBuildVariant)' == ''">Server</ApiBuildVariant>
         <ApiNuclearOptionReferences Condition="'$(ApiBuildVariant)' == 'Client'">$(NUCLEAR_OPTION_REFERENCES)</ApiNuclearOptionReferences>
         <ApiNuclearOptionReferences Condition="'$(ApiBuildVariant)' != 'Client'">$(NUCLEAR_OPTION_SERVER_REFERENCES)</ApiNuclearOptionReferences>
+        <AryxWeaponryExpansionDll Condition="'$(AryxWeaponryExpansionDll)' == ''">$(HOME)/Downloads/AryxWeaponsPack_1.1.4.dll</AryxWeaponryExpansionDll>
+        <DefineConstants Condition="Exists('$(AryxWeaponryExpansionDll)')">$(DefineConstants);ARYX_WEAPONRY_EXPANSION</DefineConstants>
         <IntermediateOutputPath>obj/$(Configuration)/$(ApiBuildVariant)/</IntermediateOutputPath>
         <OutputPath>bin/$(Configuration)/$(ApiBuildVariant)/</OutputPath>
 
@@ -54,6 +56,11 @@
         <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all"/>
         <PackageReference Include="BepInEx.Core" Version="5.*"/>
         <PackageReference Include="BepInEx.PluginInfoProps" Version="1.*"/>
+    </ItemGroup>
+
+    <!-- Optional Aryx Weaponry Expansion reference -->
+    <ItemGroup Condition="Exists('$(AryxWeaponryExpansionDll)')">
+        <Reference Include="AryxWeaponryExpansion" HintPath="$(AryxWeaponryExpansionDll)" Private="False" Publicize="True"/>
     </ItemGroup>
 
     <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
