@@ -177,56 +177,6 @@ class PatchImpactDetectorSlingHookUpdate
     }
 }
 
-[HarmonyPatch(typeof(Missile), nameof(Missile.UserCode_RpcDetonate_897349600))]
-class PatchMissileRPCDetonate
-{
-    private static readonly Type[] OriginalParameters =
-    [
-        typeof(Rigidbody),
-        typeof(PersistentID),
-        typeof(Vector3),
-        typeof(Vector3),
-        typeof(bool),
-        typeof(float),
-        typeof(bool),
-        typeof(bool)
-    ];
-    
-    private static readonly Type[] NewParameters =
-    [
-        typeof(Missile.Warhead),
-        typeof(Rigidbody),
-        typeof(PersistentID),
-        typeof(Vector3),
-        typeof(Vector3),
-        typeof(bool),
-        typeof(float),
-        typeof(bool),
-        typeof(bool),
-        typeof(string)
-    ];
-    
-    private static readonly MethodInfo Original =
-        AccessTools.Method(typeof(Missile.Warhead), nameof(Missile.Warhead.Detonate), OriginalParameters);
-    
-    private static readonly MethodInfo Replacement =
-        AccessTools.Method(typeof(MissileExtensions), nameof(MissileExtensions.Detonate), NewParameters);
-    
-    static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-    {
-        var missileInfo = AccessTools.Field(typeof(Missile), nameof(Missile.info));
-        var weaponNameField = AccessTools.Field(typeof(WeaponInfo), nameof(WeaponInfo.weaponName));
-        var loader = new[]
-        {
-            new CodeInstruction(OpCodes.Ldarg_0),
-            new CodeInstruction(OpCodes.Ldfld, missileInfo),
-            new CodeInstruction(OpCodes.Ldfld, weaponNameField)
-        };
-        
-        return GenericTranspiler.Inject(instructions, loader, Original, Replacement);
-    }
-}
-
 [HarmonyPatch]
 class PatchUnitHitOnPhysicsFrame
 {
