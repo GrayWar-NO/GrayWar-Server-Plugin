@@ -5,6 +5,8 @@
         <ApiBuildVariant Condition="'$(ApiBuildVariant)' == ''">Server</ApiBuildVariant>
         <ApiNuclearOptionReferences Condition="'$(ApiBuildVariant)' == 'Client'">$(NUCLEAR_OPTION_REFERENCES)</ApiNuclearOptionReferences>
         <ApiNuclearOptionReferences Condition="'$(ApiBuildVariant)' != 'Client'">$(NUCLEAR_OPTION_SERVER_REFERENCES)</ApiNuclearOptionReferences>
+        <AryxWeaponryExpansionDll Condition="'$(AryxWeaponryExpansionDll)' == ''">$(HOME)/Downloads/AryxWeaponsPack_1.1.4.dll</AryxWeaponryExpansionDll>
+        <DefineConstants Condition="Exists('$(AryxWeaponryExpansionDll)')">$(DefineConstants);ARYX_WEAPONRY_EXPANSION</DefineConstants>
         <IntermediateOutputPath>obj/$(Configuration)/$(ApiBuildVariant)/</IntermediateOutputPath>
         <OutputPath>bin/$(Configuration)/$(ApiBuildVariant)/</OutputPath>
 
