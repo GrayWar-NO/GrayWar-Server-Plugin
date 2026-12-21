@@ -21,7 +21,7 @@ public sealed class ListMissionsCommand : CommonBehaviourCommand
     public ListMissionsCommand(ConfigFile config) : base(config)
     {
         _pageSizeConfig = config.Bind(CommandConfigSection, "Page size", 7,
-            new ConfigDescription("Max. size of a page of displayed missions", new AcceptableValueRange<uint>(1, 10)));
+            new ConfigDescription("Max. size of a page of displayed missions", new AcceptableValueRange<int>(1, 10)));
     }
     
     /// <inheritdoc />
