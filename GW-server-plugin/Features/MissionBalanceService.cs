@@ -39,7 +39,8 @@ internal class MissionBalanceService
                 ChatUtils.SendChatMessageAsServer(
                     shouldPreventJoin
                         ? $"{faction.factionName} is no longer joinable for balance reasons."
-                        : $"{faction.factionName} can be joined again!");
+                        : $"{faction.factionName} can be joined again!",
+                    false);
             }
             
             GwServerPlugin.Logger.LogDebug($"Can join {faction.factionName}: {!faction.FactionHQ.NetworkpreventJoin}");

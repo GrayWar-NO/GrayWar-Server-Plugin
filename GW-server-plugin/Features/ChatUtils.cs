@@ -15,10 +15,12 @@ public static class ChatUtils
     ///     Sends a chat message to all clients.
     /// </summary>
     /// <param name="message"> The message to send. </param>
-    public static void SendChatMessageAsServer(string message)
+    /// <param name="useTTS">if true, TTS will be used.</param>
+    // ReSharper disable once InconsistentNaming
+    public static void SendChatMessageAsServer(string message, bool useTTS = true)
     {
         if (Globals.ChatManagerInstance ==null) return;
-        ServerChat.SendToAll($"{PluginConfig.ServerBroadcastName!.Value}: {message}", true);
+        ServerChat.SendToAll($"{PluginConfig.ServerBroadcastName!.Value}: {message}", useTTS);
     }
 
     /// <summary>
