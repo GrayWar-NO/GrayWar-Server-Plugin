@@ -53,8 +53,8 @@ public static class MissionService
     /// <returns> The list of mission keys.</returns>
     public static MissionOptions[] GetAllAvailableMissionOptions()
     {
-        MissionRotation mr = Globals.DedicatedServerManagerInstance.missionRotation;
-        return mr.allMissions.ToArray();
+        var mr = Globals.DedicatedServerManagerInstance.missionRotation;
+        return [.. mr.allMissions];
     }
     
     /// <summary>
@@ -78,23 +78,9 @@ public static class MissionService
         var dsm = Globals.DedicatedServerManagerInstance;
 
         var mr = dsm.missionRotation;
-        if (mr == null)
-        {
-            GwServerPlugin.Logger.LogWarning("missionRotation is null");
-            return null;
-        }
-
-        if (consume) return mr.GetNext();
-
-        if (mr.NextOverride.HasValue)
-            return mr.NextOverride.Value;
-        return mr.rotationType switch
-        {
-            RotationType.PureRandom => mr.GetNext(),
-            RotationType.RandomQueue => mr.randomQueue[mr._nextIndex % mr.randomQueue.Count],
-            RotationType.Sequence => mr.allMissions[mr._nextIndex % mr.allMissions.Count],
-            _ => throw new ArgumentOutOfRangeException(nameof(mr.rotationType))
-        };
+        if (mr != null) return consume ? mr.GetNext() : mr.PeakNext();
+        GwServerPlugin.Logger.LogWarning("missionRotation is null");
+        return null;
     }
     
     /// <summary>
