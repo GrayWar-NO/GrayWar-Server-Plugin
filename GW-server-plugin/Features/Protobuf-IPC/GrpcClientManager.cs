@@ -22,10 +22,11 @@ namespace GW_server_plugin.Features.Protobuf_IPC;
 public class GrpcClientManager
 {
     // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
-    private readonly ConfigEntry<string> _serverName;
-    private readonly ConfigEntry<string> _centralHost;
-    private readonly ConfigEntry<uint> _centralPort;
-    private ChannelCredentials? _sslCredentials;
+    private static ConfigEntry<string> _serverName = null!;
+    private static ConfigEntry<string> _centralHost = null!;
+    private static ConfigEntry<uint> _centralPort = null!;
+    private static ConfigEntry<string> _discordPrefix = null!;
+    private readonly ChannelCredentials? _sslCredentials;
     
     private CancellationTokenSource? _monitorCts;
     
@@ -45,6 +46,8 @@ public class GrpcClientManager
             "Hostname or IP of the manager");
         _centralPort = config.Bind(PluginConfig.RpcSection, "central port", 50051u,
             new ConfigDescription("Port of the manager", new AcceptableValueRange<uint>(0, 65535)));
+        _discordPrefix = config.Bind(PluginConfig.RpcSection, "Prefix for messages from Discord", "<color=#5865F2>[DC]</color>");
+
         if (!enable.Value) return;
         try
         {
@@ -277,7 +280,7 @@ public class GrpcClientManager
             {
                 try
                 {
-                    var text = $"<color=#5865F2>[DC]</color> {data.SenderName}: {data.Message}";
+                    var text = $"{_discordPrefix.Value} {data.SenderName}: {data.Message}";
                     ServerChat.SendToAll(text, true);
                     return Task.CompletedTask;
                 }
